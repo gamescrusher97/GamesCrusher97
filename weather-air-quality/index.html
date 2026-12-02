@@ -15,31 +15,64 @@
 <meta property="og:url" content="https://gamescrusher97.com/weather-air-quality/">
 <meta property="og:image" content="https://gamescrusher97.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Weather & Air Quality", "url": "https://gamescrusher97.com/weather-air-quality/", "description": "Free weather for any city: yesterday, now and tomorrow, with temperature, rain, wind, humidity, UV and air quality (AQI, PM2.5, PM10).", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Games Crusher 97", "url": "https://gamescrusher97.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Games Crusher 97", "item": "https://gamescrusher97.com/"}, {"@type": "ListItem", "position": 2, "name": "Weather & Air Quality", "item": "https://gamescrusher97.com/weather-air-quality/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is my location saved?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is used only to look up the weather and is never saved."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Weather & Air Quality", "url": "https://gamescrusher97.com/weather-air-quality/", "description": "Free weather for any city: yesterday, now and tomorrow, with temperature, rain, wind, humidity, UV and air quality (AQI, PM2.5, PM10).", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Games Crusher 97", "url": "https://gamescrusher97.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Games Crusher 97", "item": "https://gamescrusher97.com/"}, {"@type": "ListItem", "position": 2, "name": "Weather & Air Quality", "item": "https://gamescrusher97.com/weather-air-quality/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is my location saved?", "acceptedAnswer": {"@type": "Answer", "text": "Not on any Games Crusher 97 server. It is used to fetch the weather and remembered only in your own browser, so the tool reopens on the same place. Clearing this site's data removes it."}}, {"@type": "Question", "name": "Where does the data come from?", "acceptedAnswer": {"@type": "Answer", "text": "Weather from Open-Meteo, with wttr.in as a backup. Air quality from the Copernicus (CAMS) model through Open-Meteo."}}, {"@type": "Question", "name": "How far ahead does the forecast go?", "acceptedAnswer": {"@type": "Answer", "text": "It shows yesterday, today and tomorrow, for a quick day-to-day comparison rather than a long forecast."}}, {"@type": "Question", "name": "Which AQI scale is used?", "acceptedAnswer": {"@type": "Answer", "text": "The US AQI scale. Each day card shows that day's highest hourly value."}}, {"@type": "Question", "name": "Why is the reading different from another app?", "acceptedAnswer": {"@type": "Answer", "text": "Values are model estimates for an area, not one station's reading, and other apps may use another model or India's national AQI scale."}}, {"@type": "Question", "name": "How often does it update?", "acceptedAnswer": {"@type": "Answer", "text": "Every 15 minutes while the tool is open. The last update time is shown under the current conditions."}}]}]}</script>
 <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Poppins','Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#0d0b21,#1c1740,#2b1e4f);color:#f0f0f5;min-height:100vh;line-height:1.65}
 a{color:#ffd86f}.top{display:flex;align-items:center;gap:10px;padding:14px 16px;max-width:860px;margin:0 auto}.top a{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:700}
 .top img{width:36px;height:36px;border-radius:10px}main{max-width:860px;margin:0 auto;padding:8px 16px 40px}h1{font-size:1.9em;line-height:1.25;margin:18px 0 10px;color:#ffd86f}
 h2{font-size:1.2em;margin:28px 0 10px;color:#ffd86f}p,li{color:#d9d6ee}.lead{font-size:1.05em}.cta{display:inline-block;margin:20px 0 6px;padding:14px 28px;border-radius:30px;background:linear-gradient(90deg,#ffd86f,#f5a623);color:#1a1a2e;font-weight:700;text-decoration:none;font-size:1.05em}
 .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 20px;margin-top:14px}ul,ol{padding-left:22px}li{margin:4px 0}
 .faq b{display:block;color:#fff;margin-top:10px}.more{display:flex;flex-wrap:wrap;gap:8px}.more a{background:rgba(255,216,111,.1);border:1px solid rgba(255,216,111,.35);border-radius:20px;padding:6px 12px;text-decoration:none;font-size:.9em}
-footer{text-align:center;color:#9a96c2;font-size:.85em;padding:24px 16px 32px}</style>
+footer{text-align:center;color:#9a96c2;font-size:.85em;padding:24px 16px 32px}
+.card h3{font-size:1.02em;margin:16px 0 4px;color:#fff}.f{display:block;font-family:Consolas,Menlo,monospace;background:rgba(0,0,0,.25);border-radius:10px;padding:10px 12px;margin:8px 0;color:#fff;overflow-x:auto}</style>
 </head>
 <body>
 <div class="top"><a href="/"><img src="/img/games-crusher-97-logo.webp" alt="Games Crusher 97 logo" width="36" height="36">Games Crusher 97</a></div>
 <main>
 <h1>Weather &amp; Air Quality &ndash; free online</h1>
-<p class="lead">See the weather for any city in the world for yesterday, right now and tomorrow, side by side, together with air quality: AQI, PM2.5 and PM10.</p>
+<p class="lead">Planning a school run in Delhi or a drive out of Dubai? This free tool shows the weather for any city for yesterday, today and tomorrow side by side, with the air quality index (AQI), PM2.5 and PM10. It helps families, commuters and people with asthma or allergies see if today is hotter, wetter or dustier than yesterday.</p>
 <a class="cta" href="/#weather-air-quality">Open Weather &amp; Air Quality &rarr;</a>
 <p style="font-size:.85em;color:#9a96c2">Free &middot; No sign-up &middot; Works on phone and computer</p>
-<div class="card"><h2 style="margin-top:0">What you can do</h2><ul><li>Search any city or use your location</li><li>Temperature, rain, wind, humidity and UV</li><li>Air quality: AQI, PM2.5 and PM10</li><li>Yesterday, now and tomorrow side by side</li></ul></div>
-<div class="card"><h2 style="margin-top:0">How to use it</h2><ol><li>Open the tool.</li><li>Search a city or tap use my location.</li><li>Compare yesterday, now and tomorrow.</li></ol></div>
-<div class="card faq"><h2 style="margin-top:0">Questions</h2><b>Is my location saved?</b><p>No. It is used only to look up the weather and is never saved.</p></div>
+<div class="card"><h2 style="margin-top:0">What you can do</h2><ul>
+<li><b>Search any city</b> &ndash; suggestions show the state and country so you pick the right place.</li>
+<li><b>Use my location</b> &ndash; get the weather for exactly where you are.</li>
+<li><b>Current conditions</b> &ndash; temperature in &deg;C and &deg;F, feels like, sky, humidity, wind speed and direction, rain now and UV index.</li>
+<li><b>Air quality now</b> &ndash; colour-coded US AQI plus PM2.5 and PM10 in &micro;g/m&sup3;.</li>
+<li><b>Yesterday, Today and Tomorrow cards</b> &ndash; high and low, rain and chance of rain, top wind, average humidity, AQI and PM levels.</li>
+<li><b>Sunrise, sunset and max UV</b> for today, in the city&rsquo;s local time.</li>
+<li><b>Auto refresh</b> every 15 minutes, with the last saved weather shown if you go offline.</li>
+</ul></div>
+<div class="card"><h2 style="margin-top:0">How to use it</h2><ol>
+<li>Tap <b>Open Weather &amp; Air Quality</b> above. At first it shows a city near you, guessed roughly from your internet connection.</li>
+<li>Type a place in the <b>City</b> box, such as Dubai or Lucknow, and choose it from the list, or press <b>Search</b>.</li>
+<li>Or tap <b>&#128205; Use my location</b> and allow location when asked.</li>
+<li>Read the top box for now, then compare the three day cards. Next time, the tool opens on your last place.</li>
+</ol></div>
+<div class="card"><h2 style="margin-top:0">Worked examples</h2>
+<h3>1. What an AQI of 150 means</h3>
+<p>150 is the top of the orange &ldquo;Unhealthy for sensitive people&rdquo; band (101&ndash;150). Healthy adults are usually fine, but children, older people and anyone with asthma, heart or lung problems should cut down long or hard outdoor activity. At 151 or more the band turns red, &ldquo;Unhealthy&rdquo;, and everyone may feel effects.</p>
+<h3>2. Reading a day card</h3>
+<p>A Tomorrow card showing <b>41&deg; / 29&deg;</b>, <b>0.0 mm (5%)</b>, <b>22 km/h</b> and <b>35%</b> means a high of 41&deg;C, a low of 29&deg;C, no rain expected (at most a 5% chance), wind up to about 22 km/h and average humidity of 35%. Compare it with Yesterday to see if the heat is building.</p>
+<h3>3. Celsius to Fahrenheit</h3>
+<p>30&deg;C shows as 86&deg;F (30 &times; 9 &divide; 5 + 32).</p>
+</div>
+<div class="card"><h2 style="margin-top:0">How AQI categories work</h2>
+<p>The AQI turns pollution levels into one number: higher means worse air. The tool uses the US AQI scale:</p>
+<ul>
+<li><b>0&ndash;50</b> Good (green) &middot; <b>51&ndash;100</b> Moderate (yellow)</li>
+<li><b>101&ndash;150</b> Unhealthy for sensitive people (orange) &middot; <b>151&ndash;200</b> Unhealthy (red)</li>
+<li><b>201&ndash;300</b> Very unhealthy (purple) &middot; <b>301+</b> Hazardous (dark red)</li>
+</ul>
+<p>PM2.5 are tiny particles from traffic, smoke and burning that reach deep into the lungs; PM10 are larger dust and sand particles that rise during dust storms. Each day card shows that day&rsquo;s highest hourly AQI, so you see the worst air expected. India&rsquo;s national AQI uses different bands, so Indian apps may show other numbers.</p>
+<p><b>Data:</b> weather from Open-Meteo (backup: wttr.in, which has no Yesterday data); air quality from the Copernicus (CAMS) model via Open-Meteo. These are model estimates and can differ a little from a local station.</p></div>
+<div class="card"><h2 style="margin-top:0">Your privacy</h2>
+<p>Your search text and the chosen place&rsquo;s coordinates go to the weather services above, and the first nearby city is estimated from your IP address by a public location service. Your exact location is used only if you tap Use my location, and it is not sent to any Games Crusher 97 server. Your last place and weather are kept in your browser&rsquo;s local storage; clearing this site&rsquo;s data removes them.</p></div>
+<div class="card faq"><h2 style="margin-top:0">Frequently asked questions</h2><b>Is my location saved?</b><p>Not on any Games Crusher 97 server. It is used to fetch the weather and remembered only in your own browser, so the tool reopens on the same place. Clearing this site's data removes it.</p><b>Where does the data come from?</b><p>Weather from Open-Meteo, with wttr.in as a backup. Air quality from the Copernicus (CAMS) model through Open-Meteo.</p><b>How far ahead does the forecast go?</b><p>It shows yesterday, today and tomorrow, for a quick day-to-day comparison rather than a long forecast.</p><b>Which AQI scale is used?</b><p>The US AQI scale. Each day card shows that day's highest hourly value.</p><b>Why is the reading different from another app?</b><p>Values are model estimates for an area, not one station's reading, and other apps may use another model or India's national AQI scale.</p><b>How often does it update?</b><p>Every 15 minutes while the tool is open. The last update time is shown under the current conditions.</p></div>
 <h2>More free tools</h2>
 <div class="more"><a href="/background-remover/">Background Remover</a><a href="/pdf-tools/">PDF Tools</a><a href="/photo-to-prompt/">Photo to Prompt</a><a href="/currency-converter/">Currency Converter</a><a href="/gold-silver-price/">Gold &amp; Silver Price</a><a href="/stock-market/">Stock Market</a><a href="/crypto-prices/">Crypto Prices</a><a href="/world-calendar/">World Calendar</a><a href="/calculator/">Calculator</a><a href="/image-compressor-resizer/">Image Compressor &amp; Resizer</a><a href="/qr-code-scanner-generator/">QR Code Scanner &amp; Generator</a><a href="/password-generator/">Password Generator</a><a href="/word-counter/">Word Counter</a></div>
 <h2>Our Android apps</h2>
 <p><a href="https://play.google.com/store/apps/details?id=com.sahilsheemar.m3player">M3 Player</a> (offline music player with MP3 cutter) and <a href="https://play.google.com/store/apps/details?id=com.sahilsheemar.glassmarbleballs">Glass Marble Balls</a> (marble game) on Google Play.</p>
 </main>
-<footer>&copy; 2026 Games Crusher 97 &middot; <a href="/">Home</a> &middot; <a href="/privacy.html">Privacy Policy</a></footer>
+<footer>&copy; 2026 Games Crusher 97 &middot; <a href="/">Home</a> &middot; <a href="/privacy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="/about/">About</a> &middot; <a href="/contact/">Contact</a></footer>
 <!-- gc-nobreak: keep "Games Crusher 97", "Sahil Sheemar" and the email on one line -->
 <style>.gc-nb{white-space:nowrap}</style>
 <script>(function(){var RX=/Games\s+Crusher\s+97|Sahil\s+Sheemar/gi,EM=/gamescrusher97@gmail\.com/i,SKIP=/^(SCRIPT|STYLE|TEXTAREA|TITLE|NOSCRIPT)$/;
