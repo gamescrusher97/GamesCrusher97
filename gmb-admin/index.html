@@ -478,6 +478,8 @@ async function loadDash(){
   const cur = currentEvent();
   $('d-epass').textContent = cur ? await cnt(query(pl, where('eventPass.eventId', '==', cur.id))) : '–';
   $('d-sus').textContent = await cnt(query(pl, where('suspended.on', '==', true)));
+  // 2026-12-12: copy running suspensions to bans/{email} (survives an account delete), once per page load
+  if(!ADM.bansSynced){ ADM.bansSynced = true; try { const ss = await getDocs(query(pl, where('suspended.on', '==', true), limit(500))); for(const x of ss.docs){ const su = x.data().suspended || {}; await setDoc(doc(db, 'bans', x.id), { on: true, until: Number(su.until) || 0, reason: String(su.reason || ''), at: Number(su.at) || Date.now() }, { merge: true }); } } catch(e){ console.log('bans sync', e); } }
   $('d-flag').textContent = ADM.lastHack ? ADM.lastHack.count : '–';
   const g = gamesList();
   $('dash-ev').innerHTML = cur ? `<div class="evnow"><span class="em">${evEmoji(cur)}</span><div><b style="font-size:17px">${esc(evName(cur))}</b><div class="mute">Game: ${esc((g[cur.engine] || {}).name || cur.engine)} · ends ${fmt(cur.end)} (${Math.max(0, Math.ceil((cur.end - now) / 3600000))} h left)</div></div><button class="b gold" id="dash-play">▶ Play this game</button> <button class="b" id="dash-chg">✏️ Change</button></div>`
@@ -606,10 +608,10 @@ async function openPlayer(email){
     const days = Math.max(0, +$('pe-days').value || 0), reason = $('pe-wtext').value.trim() || 'Breaking the game rules';
     if(!confirm('Suspend ' + email + (days ? ' for ' + days + ' days' : ' with no end date') + '?')) return;
     const until = days ? Date.now() + days * DAY : 0;
-    try { await updateDoc(doc(db, 'players', email), { suspended: { on: true, until, reason, at: Date.now() } }); await inbox(email, '⛔ Glass Marble Balls Team suspended your account ' + (until ? 'until ' + fmt(until) : 'until further notice') + '. Reason: ' + reason, 'suspend'); await logAction('suspend', reason + (until ? ' until ' + fmt(until) : ''), email); toast('Suspended'); openPlayer(email); } catch(e){ err(e); }
+    try { await updateDoc(doc(db, 'players', email), { suspended: { on: true, until, reason, at: Date.now() } }); await setDoc(doc(db, 'bans', email), { on: true, until: until || 0, reason, at: Date.now() }); await inbox(email, '⛔ Glass Marble Balls Team suspended your account ' + (until ? 'until ' + fmt(until) : 'until further notice') + '. Reason: ' + reason, 'suspend'); await logAction('suspend', reason + (until ? ' until ' + fmt(until) : ''), email); toast('Suspended'); openPlayer(email); } catch(e){ err(e); }
   };
   $('pe-unsus').onclick = async () => {
-    try { await updateDoc(doc(db, 'players', email), { suspended: { on: false, until: 0, reason: '', at: Date.now() } }); await inbox(email, '✅ Glass Marble Balls Team removed the suspension from your account. Welcome back!', 'unsuspend'); await logAction('unsuspend', '', email); toast('Suspension removed'); openPlayer(email); } catch(e){ err(e); }
+    try { await updateDoc(doc(db, 'players', email), { suspended: { on: false, until: 0, reason: '', at: Date.now() } }); await setDoc(doc(db, 'bans', email), { on: false, until: 0, reason: '', at: Date.now() }); await inbox(email, '✅ Glass Marble Balls Team removed the suspension from your account. Welcome back!', 'unsuspend'); await logAction('unsuspend', '', email); toast('Suspension removed'); openPlayer(email); } catch(e){ err(e); }
   };
   $('pe-msg-go').onclick = async () => { const t = $('pe-msg').value.trim(); if(!t) return; try { await inbox(email, t, 'message'); await logAction('inbox message', t, email); toast('Sent'); } catch(e){ err(e); } };
   $('pe-del').onclick = async () => { if(!confirm('Delete the account ' + email + ' for good? Balls, passes and progress are lost.')) return; try { for(const sub of ['inbox', 'redeemed']){ const qs = await getDocs(collection(db, 'players', email, sub)); const ds = []; qs.forEach(d => ds.push(d.ref)); for(let i = 0; i < ds.length; i += 400){ const b = writeBatch(db); ds.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); } } await deleteDoc(doc(db, 'players', email)); await logAction('delete account', '', email); toast('Deleted. Remove the login too: Firebase console > Authentication.'); closeModal(); } catch(e){ err(e); } };
