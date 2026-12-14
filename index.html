@@ -2211,6 +2211,12 @@ function showView(name) {
   closeSearch();
   closeMenuUI();
   window.scrollTo(0, 0);
+  /* keep the page in the address bar so a refresh or shared link opens the same page */
+  try {
+    var hv = { apps: 'apps', games: 'games', tools: 'tools', feedback: 'feedback', vouchers: 'vouchers', vcodes: 'vouchers' }[name];
+    if (hv) history.replaceState(null, '', '#' + hv);
+    else if (name === 'home' && location.hash) history.replaceState(null, '', location.pathname + location.search);
+  } catch (e) {}
 }
 function closeMenuUI() {
   document.getElementById('menuBtn').classList.remove('open');
@@ -4816,6 +4822,7 @@ function openDetail(card) {
   c.appendChild(shareBox(card.querySelector("h3").textContent.trim(), "https://gamescrusher97.com/#app-" + id));
   $("#detail-root").replaceChildren(c, r);
   window.showView("detail");
+  try { history.replaceState(null, "", "#app-" + id); } catch (e) {}
   paintStars(+store.get("gc97r_" + id) || 0);
   $("#dStars").onclick = ev => { const b = ev.target.closest("button"); if (b) rate(id, +b.dataset.v); };
   $("#cSend").onclick = () => sendComment(id);
@@ -4931,6 +4938,12 @@ function shareBox(name, url) {
   const want = h.slice(4);
   const card = Array.from(document.querySelectorAll(".has-detail")).find(c => slug(c.querySelector("h3").textContent) === want);
   if (card) setTimeout(() => openDetail(card), 50);
+})();
+/* refresh / shared link on a section page: #apps, #games, #tools, #feedback, #vouchers */
+(function () {
+  const h = (window.__h0 || location.hash || "").slice(1);
+  if (h === "vouchers") { setTimeout(() => { if (typeof openVouchers === "function") openVouchers(); }, 0); return; }
+  if (["apps", "games", "tools", "feedback"].indexOf(h) >= 0) setTimeout(() => showView(h), 0);
 })();
 async function sendComment(id) {
   const name = $("#cName").value.trim(), email = $("#cEmail").value.trim(), text = $("#cText").value.trim(), m = $("#cMsg");
