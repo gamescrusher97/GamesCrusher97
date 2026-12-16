@@ -425,7 +425,7 @@ async function loadBuys() {
   $('b-sum').textContent = 'Loading…';
   try {
     const r = await gcall({ op: 'purchases' });
-    for (const x of r.rows) { if (x.price) x.aed = await aedOf(x.price); x.itemName = itemName(x.app, x.item); }
+    for (const x of r.rows) { if (x.price) x.aed = await aedOf(x.price); x.itemName = itemName(x.app, x.item); if (/^hw_[0-9a-f]+@huawei\./.test(x.user || '')) x.user = 'HUAWEI account'; }
     BUYS = r;
     // apps found in the data are added to the app filter by themselves
     const sel = $('bf-app'); r.rows.forEach(x => { if (!sel.querySelector(`option[value="${x.app}"]`)) sel.add(new Option((BUY_APPS[x.app] || {}).name || x.app, x.app)); });
