@@ -59,6 +59,7 @@ th{ color:var(--mute); font-weight:600; font-size:12px; }
 .cm{ border-bottom:1px solid var(--line); padding:8px 0; } .cm:last-child{ border:0; } .cm p{ margin:2px 0 0; }
 .mute{ color:var(--mute); } .small{ font-size:12.5px; }
 .row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+select.b{ padding:7px 10px; }
 input{ background:var(--card2); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:8px 10px; font:inherit; min-width:0; flex:1; }
 #login{ max-width:380px; margin:14vh auto; text-align:center; }
 #app{ display:none; }
@@ -96,6 +97,7 @@ table tr:hover td{ background:rgba(255,255,255,.025); }
     <div class="brand"><img src="../favicon.png" alt="">Games Crusher 97 Admin</div>
     <nav id="nav" style="display:none">
       <button data-tab="money" class="on">📊 Dashboard</button>
+      <button data-tab="buy">💳 Purchases</button>
       <button data-tab="visits">👥 Visitors</button>
       <button data-tab="dl">⬇️ Downloads</button>
       <button data-tab="site">⭐ Website</button>
@@ -136,6 +138,7 @@ table tr:hover td{ background:rgba(255,255,255,.025); }
       <div class="box good"><b id="m-7">–</b><span>Last 7 days</span></div>
       <div class="box good"><b id="m-30">–</b><span>Last 30 days</span></div>
       <div class="box good"><b id="m-month">–</b><span>📅 This month</span></div>
+      <div class="box gold" id="box-buy" style="cursor:pointer" title="Open Purchases"><b id="m-buy">–</b><span>💳 Purchases today</span><small id="m-buy-s">all apps · tap to see the list</small></div>
       <div class="box"><b id="m-ads">–</b><span>📺 Ads shown today</span><small id="m-ads-s"></small></div>
     </div>
     <div class="boxes">
@@ -156,6 +159,31 @@ table tr:hover td{ background:rgba(255,255,255,.025); }
       <h2>📋 Per app</h2>
       <div class="scroll"><table id="m-table"></table></div>
       <p class="help" style="margin:8px 0 0">Estimated earnings (AdMob for apps, AdSense for the website), in AED. Every new app on your AdMob account (for example Loviko) is added here by itself. Can be a few hours late.</p>
+    </div>
+  </section>
+
+  <!-- PURCHASES (all apps, read only) -->
+  <section class="tab" id="tab-buy">
+    <div class="boxes">
+      <div class="box good"><b id="b-today">–</b><span>💳 Today</span><small id="b-today-n"></small></div>
+      <div class="box good"><b id="b-7">–</b><span>Last 7 days</span><small id="b-7-n"></small></div>
+      <div class="box good"><b id="b-month">–</b><span>📅 This month</span><small id="b-month-n"></small></div>
+      <div class="box gold"><b id="b-all">–</b><span>🏆 All purchases</span><small id="b-all-n"></small></div>
+      <div class="box" id="b-bad-box"><b id="b-bad">–</b><span>⚠️ Refunded / fake / not checked</span><small>see the list below</small></div>
+    </div>
+    <div class="card">
+      <h2>💳 Every purchase <span class="pill">ALL APPS</span></h2>
+      <p class="help">Every in-app purchase of every app (Glass Marble Balls, M3 Player, Loviko and future apps), newest first, with date, time, item, price and buyer. Only <b>PAID</b> purchases count in the totals. To refund a purchase or suspend a buyer, press <b>Manage ↗</b> (opens that app's own admin page).</p>
+      <div class="row" style="margin-bottom:10px">
+        <select id="bf-app" class="b"><option value="all">All apps</option><option value="gmb">Glass Marble Balls</option><option value="m3">M3 Player</option><option value="loviko">Loviko</option></select>
+        <select id="bf-store" class="b"><option value="all">All stores</option><option value="google">Google Play</option><option value="huawei">HUAWEI AppGallery</option></select>
+        <select id="bf-st" class="b"><option value="all">All statuses</option><option value="paid">Paid</option><option value="refunded">Refunded</option><option value="fake">Fake (hacked app)</option><option value="pending">Pending</option><option value="unchecked">Not checked yet</option></select>
+        <select id="bf-when" class="b"><option value="all">All dates</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>
+        <input id="bf-q" placeholder="🔎 Search e-mail, item or order ID" style="max-width:280px">
+      </div>
+      <p class="mute small" id="b-sum">Loading…</p>
+      <div class="scroll"><table id="b-table"></table></div>
+      <p class="help" style="margin:8px 0 0">Prices in AED: Glass Marble Balls and Loviko = list price of the item, M3 Player = what Google Play says the buyer paid (changed to AED at today's rate). Exact money after store fees and tax: Play Console / AppGallery Connect.</p>
     </div>
   </section>
 
@@ -370,7 +398,74 @@ async function start() {
   showBucket(); drawLinks();
   loadAll();
 }
-function loadAll() { loadVisits(); loadSite(); loadLink(); loadFeedback(); loadNews(); loadAi(); loadSrv(); }
+function loadAll() { loadVisits(); loadSite(); loadLink(); loadFeedback(); loadNews(); loadAi(); loadSrv(); loadBuys(); }
+/* ---------- 💳 Purchases: every app, read only (server op 'purchases') ---------- */
+const BUY_APPS = {
+  gmb: { name: 'Glass Marble Balls', logo: 'gmb.png', admin: '../gmb-admin/' },
+  m3: { name: 'M3 Player', logo: 'm3.png', admin: 'https://m3-player-9b855.web.app/' },
+  loviko: { name: 'Loviko', emoji: '💞', admin: 'https://loviko-90a8b.web.app/admin/' }
+};
+const BUY_ST = { paid: ['#3ddc84', 'PAID'], refunded: ['#ff5c6c', 'REFUNDED'], fake: ['#ff5c6c', 'FAKE (hacked app)'], pending: ['#ffc93c', 'PENDING'], unchecked: ['#a39fb3', 'NOT CHECKED YET'] };
+let BUYS = null, AED_PER = null;
+async function aedOf(price) {   // {amount, currency} -> AED
+  if (!price || !(price.amount > 0)) return null;
+  if (price.currency === 'AED') return price.amount;
+  if (!AED_PER) { try { AED_PER = (await (await fetch('https://open.er-api.com/v6/latest/AED')).json()).rates || {}; } catch (e) { AED_PER = {}; } }
+  const r = +AED_PER[price.currency]; return r > 0 ? price.amount / r : (price.currency === 'USD' ? price.amount * USD_TO_AED : null);
+}
+const itemName = (app, id) => {
+  if (app !== 'gmb') return id;
+  let m;
+  if ((m = /^balls_(\d+)/.exec(id))) return m[1] + ' balls';
+  if ((m = /^jarcap_tier(\d+)/.exec(id))) return 'Bigger jar (level ' + m[1] + ')';
+  if (/pass/i.test(id)) return 'Monthly Pass';
+  return id.replace(/_\d+aed$/, '').replace(/_/g, ' ');
+};
+async function loadBuys() {
+  $('b-sum').textContent = 'Loading…';
+  try {
+    const r = await gcall({ op: 'purchases' });
+    for (const x of r.rows) { if (x.price) x.aed = await aedOf(x.price); x.itemName = itemName(x.app, x.item); }
+    BUYS = r;
+    // apps found in the data are added to the app filter by themselves
+    const sel = $('bf-app'); r.rows.forEach(x => { if (!sel.querySelector(`option[value="${x.app}"]`)) sel.add(new Option((BUY_APPS[x.app] || {}).name || x.app, x.app)); });
+    drawBuys();
+  } catch (e) { $('b-sum').textContent = 'Could not load purchases: ' + (e.message || e); }
+}
+function drawBuys() {
+  const r = BUYS; if (!r) return;
+  const now = Date.now(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const m0 = new Date(t0.getFullYear(), t0.getMonth(), 1).getTime();
+  const paid = r.rows.filter(x => x.status === 'paid');
+  const sum = a => a.reduce((s, x) => s + (x.aed || 0), 0);
+  const setBox = (id, list) => { $(id).textContent = aed(sum(list)); $(id + '-n').textContent = list.length + ' purchase' + (list.length === 1 ? '' : 's'); };
+  const today = paid.filter(x => x.at >= t0.getTime());
+  setBox('b-today', today); setBox('b-7', paid.filter(x => x.at >= now - 7 * DAY)); setBox('b-month', paid.filter(x => x.at >= m0)); setBox('b-all', paid);
+  const bad = r.rows.filter(x => x.status !== 'paid').length;
+  $('b-bad').textContent = bad; $('b-bad').style.color = bad ? 'var(--yellow)' : 'var(--green)';
+  $('m-buy').textContent = aed(sum(today)); $('m-buy-s').textContent = today.length + ' today · tap to see the list';
+  // filters
+  const f = { app: $('bf-app').value, store: $('bf-store').value, st: $('bf-st').value, when: $('bf-when').value, q: $('bf-q').value.trim().toLowerCase() };
+  const from = f.when === 'today' ? t0.getTime() : f.when === 'all' ? 0 : now - (+f.when) * DAY;
+  const list = r.rows.filter(x => (f.app === 'all' || x.app === f.app) && (f.store === 'all' || x.store === f.store) && (f.st === 'all' || x.status === f.st) && (x.at || 0) >= from &&
+    (!f.q || [x.user, x.itemName, x.item, x.orderId].some(v => String(v || '').toLowerCase().includes(f.q))));
+  const lp = list.filter(x => x.status === 'paid');
+  const errs = Object.entries(r.errors || {}).map(([k, v]) => `⚠️ ${(BUY_APPS[k] || {}).name || k}: could not read (${v})`).join(' · ');
+  $('b-sum').innerHTML = `${list.length} shown · paid ${lp.length} = <b style="color:var(--green)">${aed(sum(lp))}</b>` + (errs ? `<br><span style="color:var(--yellow)">${esc(errs)}</span>` : '');
+  const logo = a => { const A = BUY_APPS[a] || { name: a }; return (A.logo ? `<img src="${A.logo}" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:-6px;margin-right:6px">` : `<span style="margin-right:6px">${A.emoji || '📦'}</span>`) + esc(A.name); };
+  const when = t => t ? new Date(t).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
+  $('b-table').innerHTML = '<tr><th>Date &amp; time</th><th>App</th><th>Item</th><th class="n">Price</th><th>Store</th><th>Buyer</th><th>Order ID</th><th>Status</th><th></th></tr>' + (list.slice(0, 500).map(x => {
+    const st = BUY_ST[x.status] || ['#a39fb3', x.status];
+    return `<tr><td class="small" style="white-space:nowrap">${when(x.at)}</td><td style="white-space:nowrap">${logo(x.app)}</td><td>${esc(x.itemName)}</td>
+      <td class="n" style="white-space:nowrap">${x.aed ? aed(x.aed) : '–'}</td><td class="small">${x.store === 'huawei' ? 'HUAWEI' : 'Google Play'}</td>
+      <td class="small">${x.user ? esc(x.user) : `<span class="mute">${x.deleted ? 'account deleted' : '–'}</span>`}</td><td class="small mute">${esc(x.orderId || '–')}</td>
+      <td><span class="pill" style="background:${st[0]}22;color:${st[0]}">${st[1]}</span></td>
+      <td>${(BUY_APPS[x.app] || {}).admin ? `<a class="b sm" style="text-decoration:none;white-space:nowrap" target="_blank" rel="noopener" href="${BUY_APPS[x.app].admin}">Manage ↗</a>` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="9" class="mute">No purchases match.</td></tr>');
+}
+['bf-app', 'bf-store', 'bf-st', 'bf-when'].forEach(id => $(id).onchange = drawBuys);
+$('bf-q').oninput = drawBuys;
+$('box-buy').onclick = () => document.querySelector('#nav button[data-tab="buy"]').click();
 onAuthStateChanged(siteAuth, () => { if (auth.currentUser) loadFeedback(); });
 // Photo to Prompt (website tool): free Gemini uses today, from the public counter
 // website server functions (stock market prices + Photo to Prompt): calls and server time this month vs Google's free amounts
