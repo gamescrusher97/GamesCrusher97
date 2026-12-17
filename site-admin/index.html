@@ -135,12 +135,16 @@ table tr:hover td{ background:rgba(255,255,255,.025); }
       <div class="chips" id="m-chips"></div>
     </div>
     <div class="boxes">
-      <div class="box good gold"><b id="m-all">–</b><span>🏆 Total earned (all time)</span></div>
-      <div class="box good"><b id="m-y">–</b><span>Yesterday</span></div>
-      <div class="box good"><b id="m-7">–</b><span>Last 7 days</span></div>
-      <div class="box good"><b id="m-30">–</b><span>Last 30 days</span></div>
-      <div class="box good"><b id="m-month">–</b><span>📅 This month</span></div>
+      <div class="box good gold"><b id="m-all">–</b><span>📺 Ads · total earned (all time)</span></div>
+      <div class="box good"><b id="m-y">–</b><span>📺 Ads · yesterday</span></div>
+      <div class="box good"><b id="m-7">–</b><span>📺 Ads · last 7 days</span></div>
+      <div class="box good"><b id="m-30">–</b><span>📺 Ads · last 30 days</span></div>
+      <div class="box good"><b id="m-month">–</b><span>📺 Ads · this month</span></div>
       <div class="box gold" id="box-buy" style="cursor:pointer" title="Open Purchases"><b id="m-buy">–</b><span>💳 Purchases today</span><small id="m-buy-s">all apps · tap to see the list</small></div>
+      <div class="box gold" style="cursor:pointer" data-open-buy><b id="d-buy-7">–</b><span>💳 Purchases · last 7 days</span></div>
+      <div class="box gold" style="cursor:pointer" data-open-buy><b id="d-buy-month">–</b><span>💳 Purchases · this month</span></div>
+      <div class="box gold" style="cursor:pointer" data-open-buy><b id="d-buy-all">–</b><span>💳 Purchases · total (all time)</span></div>
+      <div class="box good gold"><b id="d-grand">–</b><span>🏆 Total earned (ads + purchases, all time)</span></div>
       <div class="box"><b id="m-ads">–</b><span>📺 Ads shown today</span><small id="m-ads-s"></small></div>
     </div>
     <div class="boxes">
@@ -483,6 +487,8 @@ function drawBuys() {
   $('b-bad-s').textContent = (unk ? unk + ' paid with price unknown · ' : '') + 'tap to see them';
   $('m-buy').textContent = aed(sum(today)); $('m-buy-s').textContent = today.length + ' today · tap to see the list';
   $('m-buy-line').textContent = aed(sum(today)) + (today.length ? ' (' + today.length + ')' : '');
+  $('d-buy-7').textContent = aed(sum(paid.filter(x => x.at >= now - 7 * DAY))); $('d-buy-month').textContent = aed(sum(paid.filter(x => x.at >= m0))); $('d-buy-all').textContent = aed(sum(paid));
+  window.BUY_ALL = sum(paid); drawGrand();
   // filters
   const f = { app: $('bf-app').value, store: $('bf-store').value, st: $('bf-st').value, when: $('bf-when').value, q: $('bf-q').value.trim().toLowerCase() };
   const from = f.when === 'today' ? t0.getTime() : f.when === 'all' ? 0 : now - (+f.when) * DAY;
@@ -512,6 +518,7 @@ $('bf-q').oninput = () => { BUY_SHOW = 500; drawBuys(); };
 $('b-more').onclick = () => { BUY_SHOW += 500; drawBuys(); };
 $('b-bad-box').onclick = () => { $('bf-st').value = 'attn'; $('bf-when').value = 'all'; BUY_SHOW = 500; drawBuys(); $('b-table').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('box-buy').onclick = $('m-buy-chip').onclick = () => document.querySelector('#nav button[data-tab="buy"]').click();
+document.querySelectorAll('[data-open-buy]').forEach(b => b.onclick = () => document.querySelector('#nav button[data-tab="buy"]').click());
 onAuthStateChanged(siteAuth, () => { if (auth.currentUser) loadFeedback(); });
 // Photo to Prompt (website tool): free Gemini uses today, from the public counter
 // website server functions (stock market prices + Photo to Prompt): calls and server time this month vs Google's free amounts
@@ -826,7 +833,9 @@ async function loadAllTime() {
     } catch (e) {}
   }
   $('m-all').textContent = aed(sum) + (nc.length ? ' + ' + nc.join(' + ') + ' (not converted)' : '');
+  window.ADS_ALL = sum; drawGrand();
 }
+function drawGrand() { if (window.ADS_ALL == null || window.BUY_ALL == null) return; $('d-grand').textContent = aed(window.ADS_ALL + window.BUY_ALL); }
 async function loadMoney() {
   if (!LINK || !LINK.linked) { $('m-sub').textContent = 'Press "Allow reports (one time only)" above.'; $('m-table').innerHTML = ''; return; }
   $('m-sub').textContent = 'Loading…';
