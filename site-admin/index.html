@@ -28,6 +28,10 @@ main{ padding:14px; max-width:1180px; margin:0 auto; }
 .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px; min-width:0; }
 .card h2{ margin:0 0 8px; font-size:16px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .help{ color:var(--mute); font-size:12.5px; margin:0 0 10px; line-height:1.45; }
+.grp{ margin:18px 2px 8px; font-size:14px; font-weight:700; opacity:.85; }
+.boxes.six{ grid-template-columns:repeat(6,1fr) !important; }
+@media(max-width:1100px){ .boxes.six{ grid-template-columns:repeat(3,1fr) !important; } }
+@media(max-width:600px){ .boxes.six{ grid-template-columns:repeat(2,1fr) !important; } }
 .boxes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; margin-bottom:14px; }
 .box{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 10px; text-align:center; }
 .box b{ display:block; font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; }
@@ -131,31 +135,38 @@ table tr:hover td{ background:rgba(255,255,255,.025); }
       <div class="lbl">💰 Ad earnings today · all apps + website</div>
       <div class="big" id="m-today">–</div>
       <div class="sub2" id="m-sub">Loading…</div>
-      <div class="chips"><div class="chip" id="m-buy-chip" style="cursor:pointer;border-color:rgba(245,197,66,.45)" title="Open Purchases">💳 + purchases today: <b id="m-buy-line">–</b></div></div>
+      <div class="chips"><div class="chip" style="border-color:rgba(74,222,128,.45)">🏆 Total earned (ads + purchases, all time): <b id="d-grand">–</b></div><div class="chip" id="m-buy-chip" style="cursor:pointer;border-color:rgba(245,197,66,.45)" title="Open Purchases">💳 + purchases today: <b id="m-buy-line">–</b></div></div>
       <div class="chips" id="m-chips"></div>
     </div>
-    <div class="boxes">
-      <div class="box good gold"><b id="m-all">–</b><span>📺 Ads · total earned (all time)</span></div>
-      <div class="box good"><b id="m-y">–</b><span>📺 Ads · yesterday</span></div>
-      <div class="box good"><b id="m-7">–</b><span>📺 Ads · last 7 days</span></div>
-      <div class="box good"><b id="m-30">–</b><span>📺 Ads · last 30 days</span></div>
-      <div class="box good"><b id="m-month">–</b><span>📺 Ads · this month</span></div>
-      <div class="box gold" id="box-buy" style="cursor:pointer" title="Open Purchases"><b id="m-buy">–</b><span>💳 Purchases today</span><small id="m-buy-s">all apps · tap to see the list</small></div>
-      <div class="box gold" style="cursor:pointer" data-open-buy><b id="d-buy-7">–</b><span>💳 Purchases · last 7 days</span></div>
-      <div class="box gold" style="cursor:pointer" data-open-buy><b id="d-buy-month">–</b><span>💳 Purchases · this month</span></div>
-      <div class="box gold" style="cursor:pointer" data-open-buy><b id="d-buy-all">–</b><span>💳 Purchases · total (all time)</span></div>
-      <div class="box good gold"><b id="d-grand">–</b><span>🏆 Total earned (ads + purchases, all time)</span></div>
-      <div class="box"><b id="m-ads">–</b><span>📺 Ads shown today</span><small id="m-ads-s"></small></div>
+    <h3 class="grp">📺 Ads</h3>
+    <div class="boxes six">
+      <div class="box good gold"><b id="m-all">–</b><span>🏆 Total (all time)</span></div>
+      <div class="box good"><b id="m-month">–</b><span>📅 This month</span></div>
+      <div class="box good"><b id="m-30">–</b><span>Last 30 days</span></div>
+      <div class="box good"><b id="m-7">–</b><span>Last 7 days</span></div>
+      <div class="box good"><b id="m-y">–</b><span>Yesterday</span></div>
+      <div class="box"><b id="m-ads">–</b><span>Ads shown today</span><small id="m-ads-s"></small></div>
     </div>
-    <div class="boxes">
-      <div class="box blue"><b id="o-vis">–</b><span>👥 Website visits today</span><small id="o-vis-s"></small></div>
-      <div class="box blue"><b id="o-inst">–</b><span>⬇️ Total downloads (all stores)</span><small id="o-new"></small></div>
-      <div class="box gold"><b id="o-star">–</b><span>⭐ Play Store rating</span><small id="o-rev"></small></div>
-      <div class="box gold"><b id="o-rt">–</b><span>⭐ Website rating</span><small id="o-rt-n"></small></div>
-      <div class="box purple"><b id="o-cm">–</b><span>💬 Website comments</span><small id="o-fb"></small></div>
+    <h3 class="grp">💳 Purchases (all apps)</h3>
+    <div class="boxes six">
+      <div class="box gold" id="box-buy" style="cursor:pointer" title="Open Purchases"><b id="m-buy">–</b><span>Today</span><small id="m-buy-s">all apps · tap to see the list</small></div>
+      <div class="box gold" style="cursor:pointer" data-open-buy><b id="d-buy-7">–</b><span>Last 7 days</span></div>
+      <div class="box gold" style="cursor:pointer" data-open-buy><b id="d-buy-month">–</b><span>📅 This month</span></div>
+      <div class="box gold" style="cursor:pointer" data-open-buy><b id="d-buy-all">–</b><span>🏆 Total (all time)</span></div>
+    </div>
+    <h3 class="grp">🌐 Website</h3>
+    <div class="boxes six">
+      <div class="box blue"><b id="o-vis">–</b><span>👥 Visits today</span><small id="o-vis-s"></small></div>
+      <div class="box gold"><b id="o-rt">–</b><span>⭐ Rating</span><small id="o-rt-n"></small></div>
+      <div class="box purple"><b id="o-cm">–</b><span>💬 Comments</span><small id="o-fb"></small></div>
       <div class="box purple"><b id="o-clk">–</b><span>👆 Download clicks</span><small>from the website</small></div>
       <div class="box blue"><b id="o-ai">–</b><span>🖼️ Photo to Prompt today</span><small id="o-ai-s">free AI limit</small></div>
-      <div class="box good"><b id="o-srv">–</b><span>🖥️ Website server cost this month</span><small id="o-srv-s">live prices + Photo to Prompt</small></div>
+      <div class="box good"><b id="o-srv">–</b><span>🖥️ Server cost this month</span><small id="o-srv-s">live prices + Photo to Prompt</small></div>
+    </div>
+    <h3 class="grp">📱 Apps</h3>
+    <div class="boxes six">
+      <div class="box blue"><b id="o-inst">–</b><span>⬇️ Total downloads (all stores)</span><small id="o-new"></small></div>
+      <div class="box gold"><b id="o-star">–</b><span>⭐ Play Store rating</span><small id="o-rev"></small></div>
     </div>
     <div class="card">
       <h2>📊 Earnings per day <span class="pill">LAST 30 DAYS</span></h2>
