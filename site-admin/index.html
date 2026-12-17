@@ -194,7 +194,7 @@ table tr:hover td{ background:rgba(255,255,255,.025); }
       <div class="row" style="margin-bottom:10px">
         <select id="bf-app" class="b"><option value="all">All apps</option><option value="gmb">Glass Marble Balls</option><option value="m3">M3 Player</option><option value="loviko">Loviko</option></select>
         <select id="bf-store" class="b"><option value="all">All stores</option><option value="google">Google Play</option><option value="huawei">HUAWEI AppGallery</option></select>
-        <select id="bf-st" class="b"><option value="all">All statuses</option><option value="attn">⚠️ Needs attention (everything not paid)</option><option value="paid">Paid</option><option value="refunded">Refunded</option><option value="fake">Fake (hacked app)</option><option value="pending">Pending</option><option value="unchecked">Not checked yet</option></select>
+        <select id="bf-st" class="b"><option value="all">All statuses</option><option value="attn">⚠️ Needs attention (everything not paid)</option><option value="paid">Paid</option><option value="test">Test (no real money)</option><option value="refunded">Refunded</option><option value="fake">Fake (hacked app)</option><option value="pending">Pending</option><option value="unchecked">Not checked yet</option></select>
         <select id="bf-when" class="b"><option value="all">All dates</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>
         <input id="bf-q" placeholder="🔎 Search e-mail, item or order ID" style="max-width:280px">
       </div>
@@ -448,7 +448,8 @@ const BUY_ST = {
   unchecked: ['#a39fb3', 'NOT CHECKED YET', 'Not checked: the store has not confirmed this purchase yet. Not counted.'],
   fake: ['#ff5c6c', 'FAKE (hacked app)', 'Fake: the store says this purchase is not real. Press Manage and remove Pro / suspend the buyer.'],
   pending: ['#ffc93c', 'PENDING', 'Pending: the buyer has not finished paying yet. Not counted.'],
-  refunded: ['#ff5c6c', 'REFUNDED', 'Refunded: the money was given back to the buyer. Not counted.']
+  refunded: ['#ff5c6c', 'REFUNDED', 'Refunded: the money was given back to the buyer. Not counted.'],
+  test: ['#7aa2ff', 'TEST', 'Test: a test purchase (no real money). Not counted.']
 };
 $('b-legend').innerHTML = Object.values(BUY_ST).map(s => `<span class="pill" style="background:${s[0]}22;color:${s[0]}">${esc(s[1])}</span> ${esc(s[2].replace(/^[^:]+: /, ''))}`).join('<br>');
 let BUYS = null, BUY_SHOW = 500;
@@ -457,7 +458,7 @@ async function aedOf(price) {   // {amount, currency} -> AED (null = could not b
   await rates(); return toAED(price.amount, price.currency);
 }
 // rows that need a look: not paid, price unknown, or money that could not be changed to AED
-const needsLook = x => x.status !== 'paid' || x.aed == null;
+const needsLook = x => x.status !== 'test' && (x.status !== 'paid' || x.aed == null);
 const itemName = (app, id) => {
   if (app !== 'gmb') return id;
   let m;
@@ -493,7 +494,7 @@ function drawBuys() {
   // the server reads only the newest purchases of each app: say so when an app has more
   const capped = Object.entries(r.meta || {}).filter(([, m]) => m && m.capped).map(([k, m]) => bapp(k).name + ' latest ' + m.cap);
   if (capped.length) $('b-all-n').textContent += ' · ' + capped.join(', ') + ' only';
-  const bad = r.rows.filter(x => x.status !== 'paid').length, unk = r.rows.filter(x => x.status === 'paid' && x.aed == null).length;
+  const bad = r.rows.filter(x => x.status !== 'paid' && x.status !== 'test').length, unk = r.rows.filter(x => x.status === 'paid' && x.aed == null).length;
   $('b-bad').textContent = bad + unk; $('b-bad').style.color = bad + unk ? 'var(--yellow)' : 'var(--green)';
   $('b-bad-s').textContent = (unk ? unk + ' paid with price unknown · ' : '') + 'tap to see them';
   $('m-buy').textContent = aed(sum(today)); $('m-buy-s').textContent = today.length + ' today · tap to see the list';

@@ -333,7 +333,7 @@ const storeName = s => s === 'huawei' ? 'HUAWEI AppGallery' : 'Google Play';
 const VIA = { 'server-balls': 'Game server gave the balls', 'server-jar': 'Game server gave the jar space', 'server-monthly': 'Game server started / renewed the Monthly Pass', 'server-eventpass': 'Game server gave the Event Pass', 'admin-manual': 'Given by you on this page', app: 'Phone (old game version)' };
 const viaName = p => VIA[p.via] || (p.via === 'server' ? (p.verified === true ? 'Game server' : 'Phone, after the server gave it (old game version)') : (p.via || '–'));
 const checkedPill = p => p.verified === true ? '<span class="pill ok">✔ checked by store</span>' : '<span class="pill warn">⚠ written by phone, not checked</span>';
-const statusPill = p => isRefunded(p) ? '<span class="pill bad">REFUNDED</span>' + (p.refundedBy === 'admin' ? ' <span class="mute small">by you</span>' : p.voided ? ' <span class="mute small">by the store</span>' : '') : p.sandbox ? '<span class="pill info">TEST (no money)</span>' : '<span class="pill ok">paid</span>';
+const statusPill = p => isRefunded(p) ? '<span class="pill bad">REFUNDED</span>' + (p.refundedBy === 'admin' ? ' <span class="mute small">by you</span>' : p.voided ? ' <span class="mute small">by the store</span>' : '') : (p.sandbox || p.test) ? '<span class="pill info">TEST (no money)</span>' : '<span class="pill ok">paid</span>';
 let BUDGET_CUR = 'AED';   // the currency of the Google budget itself (shown to you in AED)   // Google prices are in US$, everything is shown in AED
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const numOr = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
@@ -517,7 +517,7 @@ async function loadDash(){
     const qs = await getDocs(query(collection(db, 'purchaseLog'), where('at', '>=', now - 30 * DAY)));
     const mid = new Date(); mid.setHours(0, 0, 0, 0);
     let d = 0, w = 0, m = 0, nd = 0, nw = 0, nm = 0;
-    qs.forEach(s => { const p = s.data(), a = +p.aed || 0; if(isRefunded(p)) return; m += a; nm++; if(p.at >= now - 7 * DAY){ w += a; nw++; } if(p.at >= mid.getTime()){ d += a; nd++; } });
+    qs.forEach(s => { const p = s.data(), a = +p.aed || 0; if(isRefunded(p) || p.test || p.sandbox) return; m += a; nm++; if(p.at >= now - 7 * DAY){ w += a; nw++; } if(p.at >= mid.getTime()){ d += a; nd++; } });
     $('e-p-d').textContent = d + ' AED'; $('e-p-w').textContent = w + ' AED'; $('e-p-m').textContent = m + ' AED';
     $('e-n-d').textContent = nd; $('e-n-w').textContent = nw; $('e-n-m').textContent = nm;
     $('d-today').textContent = d;
