@@ -82,6 +82,7 @@ pre{ white-space:pre-wrap; word-break:break-word; background:#0f0d18; padding:10
 .pv-phone iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
 .pv-side{ flex:1 1 260px; }
 .pv-hud{ display:flex; gap:10px; margin-bottom:10px; } .pv-hud .box{ flex:1; padding:10px; } .pv-hud .box b{ font-size:22px; }
+@media (max-width:600px){ .boxes{ grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); } }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -128,7 +129,7 @@ pre{ white-space:pre-wrap; word-break:break-word; background:#0f0d18; padding:10
       <div class="box"><b id="d-devices">–</b><span>All phones seen</span></div>
       <div class="box link" data-go="players:passes"><b id="d-mpass">–</b><span>Monthly Pass active</span></div>
       <div class="box link" data-go="players:passes"><b id="d-epass">–</b><span>Event Pass (this event)</span></div>
-      <div class="box link warn" data-go="players:hack"><b id="d-flag">–</b><span>Flagged players</span></div>
+      <div class="box link warn" data-go="players:hack"><b id="d-flag">–</b><span>Flagged players</span><div class="mute small" id="d-flag-sub"></div></div>
       <div class="box link bad" data-go="players:find"><b id="d-sus">–</b><span>Suspended</span></div>
       <div class="box link" data-go="feedback"><b id="d-fb">–</b><span>New feedback</span></div>
       <div class="box link" data-go="players:buys"><b id="d-today">–</b><span>Purchases today (AED)</span></div>
@@ -172,8 +173,8 @@ pre{ white-space:pre-wrap; word-break:break-word; background:#0f0d18; padding:10
         <div id="b-info" class="help">Loading…</div>
         <div class="row"><label class="f">Monthly limit<input id="b-amount" type="number" step="1" min="1" value="5"></label><label class="f">Currency<input id="b-cur" value="AED" readonly></label><label class="f">Warn me at (% of limit)<input id="b-alert" type="number" value="80"></label><button class="b gold" id="btn-b-save" style="flex:0 0 auto">Save limit</button></div>
         <p class="help" style="margin-top:8px">Google e-mails you at 50%, 90% and 100%, and a red bar appears on this page. Nothing is stopped automatically — you decide.</p></div>
-      <div class="card" style="display:none"><h2>🔑 Ad report keys (one time)</h2>
-        <p class="help">AdMob needs nothing (Connect Google reports). <b>Unity</b>: Unity Dashboard → Administration → API management → Monetization Stats API key, and Organization core ID (Administration → Settings). <b>Meta</b>: Business Settings → System users → Generate token (read_audience_network_insights). Saved privately; only this admin account can read them. Unity and Meta numbers come through the server, so they show after the Blaze plan + SETUP.bat.</p>
+      <div class="card"><h2>🔑 Ad report keys (one time)</h2>
+        <p class="help">AdMob needs nothing (Allow AdMob button above). Unity and Meta ads that run through AdMob are counted there already. These keys are only for Unity / Meta money that does NOT go through AdMob. <b>Unity</b>: Unity Dashboard → Administration → API management → Monetization Stats API key, and Organization core ID (Administration → Settings). <b>Meta</b>: Business Settings → System users → Generate token (read_audience_network_insights). Saved privately; only this admin account can read them. Their money comes in US$ and is shown here in AED.</p>
         <div class="row"><label class="f">Unity Organization core ID<input id="unity-org"></label><label class="f">Unity Stats API key<input id="unity-key" type="password"></label><label class="f">Unity game ID<input id="unity-game" value="800367258"></label></div>
         <div class="row" style="margin-top:8px"><label class="f">Meta app ID<input id="meta-app" value="1171074295600149"></label><label class="f">Meta token<input id="meta-tok" type="password"></label><button class="b" id="btn-meta-save" style="flex:0 0 auto">Save keys</button></div></div>
     </div>
@@ -195,16 +196,16 @@ pre{ white-space:pre-wrap; word-break:break-word; background:#0f0d18; padding:10
       <div class="card"><div class="scroll"><table id="p-table"></table></div></div>
     </div>
     <div class="subp" id="players-passes">
-      <div class="card"><h2>⭐ Monthly Pass <button class="b sm" id="btn-passes">↻ Load</button></h2><p class="help">Everybody with a Monthly Pass: when it was bought, when it ends and when it renewed. Click a row to change or remove it.</p><p class="mute small" id="pass-sum"></p><div class="scroll"><table id="pass-table"></table></div></div>
+      <div class="card"><h2>⭐ Monthly Pass <button class="b sm" id="btn-passes">↻ Load</button></h2><p class="help">Everybody with a Monthly Pass: when it started, when it ends and if it renews by itself. Click a row to change or remove it (the player window also shows each monthly payment).</p><p class="mute small" id="pass-sum"></p><div class="scroll"><table id="pass-table"></table></div></div>
       <div class="card"><h2>🎫 Weekly Event Pass (this event)</h2><div class="scroll"><table id="epass-table"></table></div></div>
     </div>
     <div class="subp" id="players-buys">
-      <div class="card"><h2>💳 Purchases</h2><p class="help">Search by Google Play Order ID (GPA.…) or by e-mail. If somebody paid and did not get the item, click the row and give it.</p>
+      <div class="card"><h2>💳 Purchases</h2><p class="help">Search by Google Play Order ID (GPA.…), Huawei order ID or by e-mail. Click a row to open the player. If somebody paid and did not get the item, open the player and use "Give product". REFUNDED purchases are not counted in the money on the Dashboard.</p>
         <div class="row"><label class="f">Order ID or e-mail<input id="o-q" placeholder="GPA.3312-..."></label><button class="b gold" id="btn-o-search" style="flex:0 0 auto">Search</button><button class="b" id="btn-o-recent" style="flex:0 0 auto">Latest 100</button></div></div>
       <div class="card"><div class="scroll"><table id="o-table"></table></div></div>
     </div>
     <div class="subp" id="players-hack">
-      <div class="card"><h2>🛡️ Hack check</h2><p class="help">Finds accounts with impossible numbers: more balls than the jar holds, a pass with no payment or code, a huge jar with no payment, very many balls, or a big jump since the last saved count.</p>
+      <div class="card"><h2>🛡️ Hack check</h2><p class="help">Finds accounts with impossible numbers: more balls than the jar holds (players who paid are skipped — bought balls may go above the jar), a pass with no payment or code, a huge jar that no payment or code explains, very many balls, a big jump since the last saved count, or a refund after the bought balls were already used. Click a player: the reasons show at the top, with "Looks OK" (skipped in later checks) or Suspend.</p>
         <div class="row"><button class="b gold" id="btn-scan" style="flex:0 0 auto">Run check</button><button class="b" id="btn-snap" style="flex:0 0 auto">Save today's ball counts</button>
         <label class="f" style="flex:0 0 150px">"Very many balls" from<input id="h-max" type="number" value="5000"></label><label class="f" style="flex:0 0 150px">Jump bigger than<input id="h-jump" type="number" value="1000"></label></div></div>
       <div class="card"><div class="scroll"><table id="h-table"></table></div></div>
@@ -298,7 +299,7 @@ pre{ white-space:pre-wrap; word-break:break-word; background:#0f0d18; padding:10
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, getDocs, query, where, orderBy, limit, startAt, endAt, documentId, getCountFromServer, increment, writeBatch, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, getDocs, query, where, orderBy, limit, startAt, endAt, documentId, getCountFromServer, increment, writeBatch, runTransaction, deleteField } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const ADMIN_EMAIL = 'gamescrusher97@gmail.com';
 const PROJECT_ID = 'glass-marble-balls', PROJECT_NUMBER = '35109064745';
@@ -309,9 +310,30 @@ const app = initializeApp({
 });
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
-let USD_AED = 3.6725;
+let USD_AED = 3.6725, RATES = null;
 // live US$ -> AED rate (falls back to the fixed 3.6725 if the rate service does not answer)
-fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json()).then(j => { const v = j && j.rates && +j.rates.AED; if (v > 3 && v < 4.5) USD_AED = v; }).catch(() => {});
+const RATE_P = fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json()).then(j => { RATES = (j && j.rates) || null; const v = RATES && +RATES.AED; if (v > 3 && v < 4.5) USD_AED = v; }).catch(() => {});
+// AED for 1 unit of any currency (AdMob may report in the account's own currency)
+const toAED = (v, cur) => { cur = String(cur || 'USD').toUpperCase(); if(cur === 'AED') return v; if(cur === 'USD') return v * USD_AED; const r = RATES && +RATES[cur]; return r ? v / r * USD_AED : v * USD_AED; };
+/* the store products (same table as the game server: backend/functions/index.js) */
+const PRODUCTS = {
+  balls_50_5aed:      { name: '50 balls',                 kind: 'balls', n: 50,  aed: 5 },
+  balls_100_10aed:    { name: '100 balls',                kind: 'balls', n: 100, aed: 10 },
+  balls_250_25aed:    { name: '250 balls',                kind: 'balls', n: 250, aed: 25 },
+  jarcap_tier1_5aed:  { name: '+50 jar capacity',         kind: 'jar',   n: 50,  aed: 5 },
+  jarcap_tier2_15aed: { name: '+175 jar capacity',        kind: 'jar',   n: 175, aed: 15 },
+  jarcap_tier3_30aed: { name: '+400 jar capacity',        kind: 'jar',   n: 400, aed: 30 },
+  monthly_pass_25aed: { name: 'Monthly Pass (30 days)',   kind: 'mpass', n: 30,  aed: 25 },
+  event_pass_15aed:   { name: 'Weekly Event Pass',        kind: 'epass', n: 1,   aed: 15 }
+};
+const MP_JAR_BONUS = 500, EVENT_PASS_MAX = 8 * 86400000;   // same as the server
+const prodName = id => PRODUCTS[id] ? PRODUCTS[id].name : (id || '?');
+const isRefunded = p => !!(p && (p.refunded || p.voided));
+const storeName = s => s === 'huawei' ? 'HUAWEI AppGallery' : 'Google Play';
+const VIA = { 'server-balls': 'Game server gave the balls', 'server-jar': 'Game server gave the jar space', 'server-monthly': 'Game server started / renewed the Monthly Pass', 'server-eventpass': 'Game server gave the Event Pass', 'admin-manual': 'Given by you on this page', app: 'Phone (old game version)' };
+const viaName = p => VIA[p.via] || (p.via === 'server' ? (p.verified === true ? 'Game server' : 'Phone, after the server gave it (old game version)') : (p.via || '–'));
+const checkedPill = p => p.verified === true ? '<span class="pill ok">✔ checked by store</span>' : '<span class="pill warn">⚠ written by phone, not checked</span>';
+const statusPill = p => isRefunded(p) ? '<span class="pill bad">REFUNDED</span>' + (p.refundedBy === 'admin' ? ' <span class="mute small">by you</span>' : p.voided ? ' <span class="mute small">by the store</span>' : '') : p.sandbox ? '<span class="pill info">TEST (no money)</span>' : '<span class="pill ok">paid</span>';
 let BUDGET_CUR = 'AED';   // the currency of the Google budget itself (shown to you in AED)   // Google prices are in US$, everything is shown in AED
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const numOr = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
@@ -448,7 +470,6 @@ async function start(){
   try { await loadCfg(); } catch(e){ err(e); }
   try { const s = await getDoc(doc(db, 'adminData', 'settings')); ADM = s.exists() ? s.data() : {}; } catch(e){}
   if(ADM.budget){ $('b-amount').value = ADM.budget.amount || 5; $('b-cur').value = ADM.budget.currency || 'AED'; $('b-alert').value = ADM.budget.alertPct || 80; }
-  if(ADM.prices){ ['r', 'w', 'd', 'f'].forEach(k => { if(ADM.prices[k] != null) $('pr-' + k).value = ADM.prices[k]; }); }
   if(ADM.metaApp) $('meta-app').value = ADM.metaApp;
   if(ADM.metaToken) $('meta-tok').value = ADM.metaToken;
   if(ADM.unityOrg) $('unity-org').value = ADM.unityOrg;
@@ -477,10 +498,12 @@ async function loadDash(){
   $('d-players').textContent = players; $('d-guests').textContent = guests; $('d-mpass').textContent = mp; $('d-fb').textContent = fb;
   const cur = currentEvent();
   $('d-epass').textContent = cur ? await cnt(query(pl, where('eventPass.eventId', '==', cur.id))) : '–';
-  $('d-sus').textContent = await cnt(query(pl, where('suspended.on', '==', true)));
+  // only suspensions that are still running (no end date, or the end is in the future)
+  try { const ss = await getDocs(query(pl, where('suspended.on', '==', true), limit(500))); let n = 0; ss.forEach(x => { const u = Number((x.data().suspended || {}).until) || 0; if(!u || u > now) n++; }); $('d-sus').textContent = n; } catch(e){ console.log(e); $('d-sus').textContent = '?'; }
   // 2026-12-12: copy running suspensions to bans/{email} (survives an account delete), once per page load
   if(!ADM.bansSynced){ ADM.bansSynced = true; try { const ss = await getDocs(query(pl, where('suspended.on', '==', true), limit(500))); for(const x of ss.docs){ const su = x.data().suspended || {}; await setDoc(doc(db, 'bans', x.id), { on: true, until: Number(su.until) || 0, reason: String(su.reason || ''), at: Number(su.at) || Date.now() }, { merge: true }); } } catch(e){ console.log('bans sync', e); } }
   $('d-flag').textContent = ADM.lastHack ? ADM.lastHack.count : '–';
+  $('d-flag-sub').textContent = ADM.lastHack && ADM.lastHack.at ? 'checked ' + fmt(ADM.lastHack.at) : 'not checked yet';
   const g = gamesList();
   $('dash-ev').innerHTML = cur ? `<div class="evnow"><span class="em">${evEmoji(cur)}</span><div><b style="font-size:17px">${esc(evName(cur))}</b><div class="mute">Game: ${esc((g[cur.engine] || {}).name || cur.engine)} · ends ${fmt(cur.end)} (${Math.max(0, Math.ceil((cur.end - now) / 3600000))} h left)</div></div><button class="b gold" id="dash-play">▶ Play this game</button> <button class="b" id="dash-chg">✏️ Change</button></div>`
     : (() => { const nx = allEvents().find(e => !e.off && e.start > now); return 'No event right now.' + (nx ? ' Next: <b>' + evEmoji(nx) + ' ' + esc(evName(nx)) + '</b> starts ' + fmt(nx.start) + '.' : ''); })();
@@ -494,7 +517,7 @@ async function loadDash(){
     const qs = await getDocs(query(collection(db, 'purchaseLog'), where('at', '>=', now - 30 * DAY)));
     const mid = new Date(); mid.setHours(0, 0, 0, 0);
     let d = 0, w = 0, m = 0, nd = 0, nw = 0, nm = 0;
-    qs.forEach(s => { const p = s.data(), a = +p.aed || 0; m += a; nm++; if(p.at >= now - 7 * DAY){ w += a; nw++; } if(p.at >= mid.getTime()){ d += a; nd++; } });
+    qs.forEach(s => { const p = s.data(), a = +p.aed || 0; if(isRefunded(p)) return; m += a; nm++; if(p.at >= now - 7 * DAY){ w += a; nw++; } if(p.at >= mid.getTime()){ d += a; nd++; } });
     $('e-p-d').textContent = d + ' AED'; $('e-p-w').textContent = w + ' AED'; $('e-p-m').textContent = m + ' AED';
     $('e-n-d').textContent = nd; $('e-n-w').textContent = nw; $('e-n-m').textContent = nm;
     $('d-today').textContent = d;
@@ -528,18 +551,27 @@ $('btn-p-search').onclick = async () => {
 };
 $('p-q').onkeydown = e => { if(e.key === 'Enter') $('btn-p-search').click(); };
 
-async function openPlayer(email){
-  const s = await getDoc(doc(db, 'players', email));
+async function openPlayer(email, flags){
+  let s;
+  try { s = await getDoc(doc(db, 'players', email)); } catch(e){ err(e); return; }
   if(!s.exists()){ toast('Player not found'); return; }
   const p = s.data(), mp = p.monthlyPass || {}, ep = p.eventPass || null, sus = p.suspended || null;
-  let buys = [], redeemed = [], msgs = [];
-  try { buys = snapRows(await getDocs(query(collection(db, 'purchaseLog'), where('email', '==', email)))).sort((a, b) => b.d.at - a.d.at); } catch(e){}
-  try { redeemed = snapRows(await getDocs(collection(db, 'players', email, 'redeemed'))); } catch(e){}
-  try { msgs = snapRows(await getDocs(query(collection(db, 'players', email, 'inbox'), orderBy('at', 'desc'), limit(20)))); } catch(e){}
+  let buys = [], redeemed = [], msgs = []; const lerr = {};
+  try { buys = snapRows(await getDocs(query(collection(db, 'purchaseLog'), where('email', '==', email)))).sort((a, b) => b.d.at - a.d.at); } catch(e){ lerr.buys = e.message || String(e); }
+  try { redeemed = snapRows(await getDocs(collection(db, 'players', email, 'redeemed'))); } catch(e){ lerr.red = e.message || String(e); }
+  try { msgs = snapRows(await getDocs(query(collection(db, 'players', email, 'inbox'), orderBy('at', 'desc'), limit(20)))); } catch(e){ lerr.msgs = e.message || String(e); }
+  const failed = k => `<span style="color:var(--yellow)">⚠ could not load: ${esc(lerr[k])}</span>`;
   const unl = p.jarUnlocks || {}, sty = p.jarStyle || {};
+  const susOn = sus && (!sus.until || sus.until > Date.now()) && sus.on !== false;
+  const okAt = (ADM.hackOk || {})[email];
+  const lastMpPay = buys.find(b => b.d.productId === 'monthly_pass_25aed' && !isRefunded(b.d));
+  const cur = currentEvent();
   modal(`<h2>👤 ${esc(p.name || '')} <span class="mute small">${esc(email)}</span></h2>
-  ${sus && (!sus.until || sus.until > Date.now()) && sus.on !== false ? `<div class="alert">⛔ Suspended ${sus.until ? 'until ' + fmt(sus.until) : '(no end date)'} — ${esc(sus.reason || '')}</div>` : ''}
-  <p class="mute small">Country: ${esc(p.country || '–')} · Created: ${fmt(p.createdAt)} · Last save: ${fmt(p.updatedAt)} · Wins: ${esc(p.totalWins || 0)} · Games: ${esc(p.totalGamesPlayed || 0)} · Ads watched: ${esc(p.totalAdsWatched || 0)} · Payments: ${esc(p.totalPayments || 0)}</p>
+  ${flags && flags.length ? `<div class="alert"><b>🛡️ Hack check found:</b><ul style="margin:6px 0 8px;padding-left:18px">${flags.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>
+    <button class="b sm green" id="pe-hackok">✔ Looks OK (skip in later checks)</button> <button class="b sm red" id="pe-gosus">⛔ Suspend…</button></div>` : ''}
+  ${okAt ? `<p class="mute small">🛡️ You marked this player "Looks OK" on ${fmt(okAt)} — the hack check skips him. <button class="b sm" id="pe-hackunok">Check him again</button></p>` : ''}
+  ${susOn ? `<div class="alert">⛔ Suspended ${sus.until ? 'until ' + fmt(sus.until) : '(no end date)'} — ${esc(sus.reason || '')}</div>` : ''}
+  <p class="mute small">Country: ${esc(p.country || '–')} · Created: ${fmt(p.createdAt)} · Last save: ${fmt(p.updatedAt)} · Wins: ${esc(p.totalWins || 0)} · Games: ${esc(p.totalGamesPlayed || 0)} · Ads watched: ${esc(p.totalAdsWatched || 0)} · Payments: ${esc(p.totalPayments || 0)}${p.refunds ? ' · <b style="color:var(--yellow)">Refunds: ' + esc(p.refunds) + '</b>' : ''}${p.refundAbuse ? ' · <b style="color:var(--red)">Refunded after using the balls: ' + esc(p.refundAbuse) + '×</b>' : ''}</p>
   <h3>Balls & jar</h3>
   <div class="row"><label class="f">Balls<input id="pe-balls" type="number" value="${esc(p.balls || 0)}"></label><label class="f">Paid jar capacity (ballsLimit)<input id="pe-limit" type="number" value="${esc(p.ballsLimit || 100)}"></label><label class="f">Free jar capacity from events<input id="pe-evcap" type="number" value="${esc(p.eventCapacity || 0)}"></label></div>
   <div class="row" style="margin-top:6px"><label class="f">Quick: give / take balls<input id="pe-delta" type="number" placeholder="+100 or -50"></label><button class="b" id="pe-delta-go" style="flex:0 0 auto">Apply</button></div>
@@ -548,7 +580,7 @@ async function openPlayer(email){
   <label class="f">Bought / started<input id="pe-mp-start" type="datetime-local" value="${toLocalInput(mp.startDate)}"></label>
   <label class="f">Expires<input id="pe-mp-exp" type="datetime-local" value="${toLocalInput(mp.expiryDate)}"></label>
   <label class="f">Renews by itself<select id="pe-mp-auto"><option value="1" ${mp.autoRenew ? 'selected' : ''}>Yes</option><option value="0" ${!mp.autoRenew ? 'selected' : ''}>No</option></select></label></div>
-  <p class="mute small">Last renewal: ${fmt(mp.lastRenewal || mp.renewedAt || mp.startDate)}</p>
+  <p class="mute small">Last payment for the pass: ${lastMpPay ? fmt(lastMpPay.d.at) : (lerr.buys ? failed('buys') : 'none (code or given by you)')} · +${MP_JAR_BONUS} jar bonus ${mp._jarBonusApplied ? 'is given' : 'not given'} (switching the pass off here takes it away, switching it on gives it, like the game server)</p>
   <h3>Weekly Event Pass</h3>
   <div class="row"><label class="f">Event ID (e.g. christmas-2026, empty = no pass)<input id="pe-ep-id" value="${esc(ep && ep.eventId || '')}"></label><label class="f">Expires<input id="pe-ep-exp" type="datetime-local" value="${toLocalInput(ep && ep.expiryDate)}"></label></div>
   <h3>Jar styles (themes)</h3>
@@ -561,10 +593,16 @@ async function openPlayer(email){
   <div class="row" style="margin-top:6px"><button class="b" id="pe-warn" style="flex:0 0 auto">⚠️ Send warning</button><label class="f" style="flex:0 0 150px">Suspend for days (0 = no end)<input id="pe-days" type="number" value="7"></label><button class="b red" id="pe-sus" style="flex:0 0 auto">⛔ Suspend</button><button class="b green" id="pe-unsus" style="flex:0 0 auto">Remove suspension</button></div>
   <h3>Send an Inbox message</h3>
   <div class="row"><label class="f">Message<input id="pe-msg"></label><button class="b" id="pe-msg-go" style="flex:0 0 auto">Send</button></div>
-  <h3>Purchases (${buys.length})</h3>
-  <table><tr><th>When</th><th>Product</th><th>AED</th><th>Order ID</th></tr>${buys.map(b => `<tr><td>${fmt(b.d.at)}</td><td>${esc(b.d.productId)}</td><td>${esc(b.d.aed)}</td><td class="small">${esc(b.d.orderId || b.id)}</td></tr>`).join('') || '<tr><td colspan=4 class="mute">none</td></tr>'}</table>
-  <h3>Codes used</h3><p class="small">${redeemed.map(r => esc(r.id) + ' (' + esc(r.d.type) + ' ' + esc(r.d.amount) + ', ' + fmt(r.d.at) + ')').join(' · ') || '<span class="mute">none</span>'}</p>
-  <h3>Inbox (last 20)</h3><table>${msgs.map(m => `<tr><td class="small">${fmt(m.d.at)}</td><td>${esc(m.d.text)}</td><td>${m.d.read ? '<span class="pill ok">read</span>' : '<span class="pill warn">new</span>'}</td></tr>`).join('') || '<tr><td class="mute">empty</td></tr>'}</table>
+  <h3>Purchases (${lerr.buys ? '?' : buys.length})</h3>
+  <div class="scroll"><table><tr><th>When</th><th>Product</th><th>AED</th><th>Store</th><th>Checked</th><th>Status</th><th>Order ID</th><th></th></tr>${lerr.buys ? '<tr><td colspan=8>' + failed('buys') + '</td></tr>' : (buys.map(b => `<tr><td>${fmt(b.d.at)}</td><td>${esc(prodName(b.d.productId))}<div class="mute small">${esc(viaName(b.d))}</div></td><td>${esc(b.d.aed)}</td><td>${storeName(b.d.store)}</td><td>${checkedPill(b.d)}</td><td>${statusPill(b.d)}${b.d.refundedAt || b.d.voidedAt ? '<div class="mute small">' + fmt(b.d.refundedAt || b.d.voidedAt) + '</div>' : ''}</td><td class="small">${esc(b.d.orderId || b.id)}</td><td>${isRefunded(b.d) ? '' : `<button class="b sm red" data-refund="${esc(b.id)}">Refunded – take back</button>`}</td></tr>`).join('') || '<tr><td colspan=8 class="mute">none</td></tr>')}</table></div>
+  <h3>🎁 Give product (paid but did not get it)</h3>
+  <p class="help">Only after you checked the order in Play Console / Huawei AppGallery Connect. Gives exactly what the store product gives (same as the game server) and adds it to Purchases.</p>
+  <div class="row"><label class="f">Product<select id="pe-gp">${Object.keys(PRODUCTS).map(k => `<option value="${k}">${esc(PRODUCTS[k].name)} — ${PRODUCTS[k].aed} AED</option>`).join('')}</select></label>
+  <label class="f" style="flex:0 0 190px">Store<select id="pe-gp-store"><option value="google">Google Play</option><option value="huawei">HUAWEI AppGallery</option></select></label>
+  <button class="b gold" id="pe-gp-go" style="flex:0 0 auto">Give product</button></div>
+  <p class="mute small">Weekly Event Pass: only while an event runs${cur ? ' (now: ' + esc(evName(cur)) + ')' : ' — no event is running now'}.</p>
+  <h3>Codes used</h3><p class="small">${lerr.red ? failed('red') : redeemed.map(r => esc(r.id) + ' (' + esc(r.d.type) + ' ' + esc(r.d.amount) + ', ' + fmt(r.d.at) + ')').join(' · ') || '<span class="mute">none</span>'}</p>
+  <h3>Inbox (last 20)</h3><table>${lerr.msgs ? '<tr><td>' + failed('msgs') + '</td></tr>' : msgs.map(m => `<tr><td class="small">${fmt(m.d.at)}</td><td>${esc(m.d.text)}</td><td>${m.d.read ? '<span class="pill ok">read</span>' : '<span class="pill warn">new</span>'}</td></tr>`).join('') || '<tr><td class="mute">empty</td></tr>'}</table>
   <h3>Danger</h3><button class="b red sm" id="pe-del">Delete this account</button>`);
   const list = v => v.split(',').map(x => x.trim()).filter(Boolean);
   $('pe-save').onclick = async () => {
@@ -577,6 +615,14 @@ async function openPlayer(email){
       if(on !== !!mp.active || st !== (mp.startDate || 0) || ex !== (mp.expiryDate || 0) || au !== !!mp.autoRenew){
         ch.monthlyPass = Object.assign({}, mp, { active: on, startDate: st || null, expiryDate: ex || null, autoRenew: au });
         said.push(on ? 'updated your Monthly Pass (ends ' + fmt(ex) + ')' : 'removed your Monthly Pass');
+        // the +500 jar bonus of the pass (same as the game server: given once when the pass starts, taken back when it ends)
+        let bonus = 0;
+        if(!on && mp.active && mp._jarBonusApplied){ bonus = -MP_JAR_BONUS; ch.monthlyPass._jarBonusApplied = false; ch.monthlyPass.autoRenew = false; }
+        if(on && !mp._jarBonusApplied){ bonus = MP_JAR_BONUS; ch.monthlyPass._jarBonusApplied = true; }
+        if(bonus){
+          if('ballsLimit' in ch) ch.ballsLimit = Math.max(100, ch.ballsLimit + bonus); else ch.ballsLimit = increment(bonus);
+          said.push((bonus > 0 ? 'added the +' : 'removed the ') + MP_JAR_BONUS + ' jar capacity of the Monthly Pass');
+        }
       }
       const eid = $('pe-ep-id').value.trim(), eex = fromLocalInput($('pe-ep-exp').value);
       if(eid !== (ep && ep.eventId || '') || eex !== (ep && ep.expiryDate || 0)){
@@ -592,13 +638,13 @@ async function openPlayer(email){
       const reason = $('pe-reason').value.trim();
       if(ballsDelta) await addBalls(email, ballsDelta);
       await playerChange(email, ch, 'Glass Marble Balls Team ' + said.join(', ') + '.' + (reason ? ' Reason: ' + reason : ''), 'edit');
-      toast('Saved. The player gets an Inbox message.'); openPlayer(email);
+      toast('Saved. The player gets an Inbox message.'); openPlayer(email, flags);
     } catch(e){ err(e); }
   };
   $('pe-delta-go').onclick = async () => {
     const d = Math.floor(+$('pe-delta').value || 0); if(!d) return;
     const reason = $('pe-reason').value.trim();
-    try { await addBalls(email, d); await playerChange(email, {}, 'Glass Marble Balls Team ' + (d > 0 ? 'gave you ' + d : 'removed ' + (-d)) + ' balls.' + (reason ? ' Reason: ' + reason : ''), d > 0 ? 'give balls' : 'take balls'); toast('Done'); openPlayer(email); } catch(e){ err(e); }
+    try { await addBalls(email, d); await playerChange(email, {}, 'Glass Marble Balls Team ' + (d > 0 ? 'gave you ' + d : 'removed ' + (-d)) + ' balls.' + (reason ? ' Reason: ' + reason : ''), d > 0 ? 'give balls' : 'take balls'); toast('Done'); openPlayer(email, flags); } catch(e){ err(e); }
   };
   $('pe-warn').onclick = async () => {
     const t = $('pe-wtext').value.trim() || 'Please follow the game rules. Using cheats or hacks can get your account suspended.';
@@ -608,13 +654,91 @@ async function openPlayer(email){
     const days = Math.max(0, +$('pe-days').value || 0), reason = $('pe-wtext').value.trim() || 'Breaking the game rules';
     if(!confirm('Suspend ' + email + (days ? ' for ' + days + ' days' : ' with no end date') + '?')) return;
     const until = days ? Date.now() + days * DAY : 0;
-    try { await updateDoc(doc(db, 'players', email), { suspended: { on: true, until, reason, at: Date.now() } }); await setDoc(doc(db, 'bans', email), { on: true, until: until || 0, reason, at: Date.now() }); await inbox(email, '⛔ Glass Marble Balls Team suspended your account ' + (until ? 'until ' + fmt(until) : 'until further notice') + '. Reason: ' + reason, 'suspend'); await logAction('suspend', reason + (until ? ' until ' + fmt(until) : ''), email); toast('Suspended'); openPlayer(email); } catch(e){ err(e); }
+    try { await updateDoc(doc(db, 'players', email), { suspended: { on: true, until, reason, at: Date.now() } }); await setDoc(doc(db, 'bans', email), { on: true, until: until || 0, reason, at: Date.now() }); await inbox(email, '⛔ Glass Marble Balls Team suspended your account ' + (until ? 'until ' + fmt(until) : 'until further notice') + '. Reason: ' + reason, 'suspend'); await logAction('suspend', reason + (until ? ' until ' + fmt(until) : ''), email); toast('Suspended'); openPlayer(email, flags); } catch(e){ err(e); }
   };
   $('pe-unsus').onclick = async () => {
-    try { await updateDoc(doc(db, 'players', email), { suspended: { on: false, until: 0, reason: '', at: Date.now() } }); await setDoc(doc(db, 'bans', email), { on: false, until: 0, reason: '', at: Date.now() }); await inbox(email, '✅ Glass Marble Balls Team removed the suspension from your account. Welcome back!', 'unsuspend'); await logAction('unsuspend', '', email); toast('Suspension removed'); openPlayer(email); } catch(e){ err(e); }
+    try { await updateDoc(doc(db, 'players', email), { suspended: { on: false, until: 0, reason: '', at: Date.now() } }); await setDoc(doc(db, 'bans', email), { on: false, until: 0, reason: '', at: Date.now() }); await inbox(email, '✅ Glass Marble Balls Team removed the suspension from your account. Welcome back!', 'unsuspend'); await logAction('unsuspend', '', email); toast('Suspension removed'); openPlayer(email, flags); } catch(e){ err(e); }
   };
   $('pe-msg-go').onclick = async () => { const t = $('pe-msg').value.trim(); if(!t) return; try { await inbox(email, t, 'message'); await logAction('inbox message', t, email); toast('Sent'); } catch(e){ err(e); } };
   $('pe-del').onclick = async () => { if(!confirm('Delete the account ' + email + ' for good? Balls, passes and progress are lost.')) return; try { for(const sub of ['inbox', 'redeemed']){ const qs = await getDocs(collection(db, 'players', email, sub)); const ds = []; qs.forEach(d => ds.push(d.ref)); for(let i = 0; i < ds.length; i += 400){ const b = writeBatch(db); ds.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); } } await deleteDoc(doc(db, 'players', email)); await logAction('delete account', '', email); toast('Deleted. Remove the login too: Firebase console > Authentication.'); closeModal(); } catch(e){ err(e); } };
+  /* hack check: "Looks OK" (skipped in later checks) / check again / go to Suspend */
+  if($('pe-hackok')) $('pe-hackok').onclick = async () => {
+    try { const now = Date.now(); await setDoc(doc(db, 'adminData', 'settings'), { hackOk: { [email]: now } }, { merge: true }); ADM.hackOk = Object.assign({}, ADM.hackOk, { [email]: now });
+      await logAction('hack check: looks OK', (flags || []).join('; '), email); toast('Marked OK — the hack check skips this player from now on'); openPlayer(email); } catch(e){ err(e); }
+  };
+  if($('pe-hackunok')) $('pe-hackunok').onclick = async () => {
+    try { await setDoc(doc(db, 'adminData', 'settings'), { hackOk: { [email]: deleteField() } }, { merge: true }); if(ADM.hackOk) delete ADM.hackOk[email];
+      await logAction('hack check: check again', '', email); toast('The hack check will look at this player again'); openPlayer(email, flags); } catch(e){ err(e); }
+  };
+  if($('pe-gosus')) $('pe-gosus').onclick = () => { if(!$('pe-wtext').value) $('pe-wtext').value = 'Impossible numbers in your account: ' + flags.join('; '); $('pe-wtext').scrollIntoView({ block: 'center' }); $('pe-days').focus(); };
+  /* a purchase was refunded: take back what it gave (same amounts and rules as the game server's refund job) */
+  document.querySelectorAll('#modal-body [data-refund]').forEach(bt => bt.onclick = async () => {
+    const row = buys.find(b => b.id === bt.dataset.refund); if(!row) return;
+    const pid = row.d.productId, P = PRODUCTS[pid];
+    const what = !P ? 'nothing (unknown product — only marked refunded)' : P.kind === 'balls' ? P.n + ' balls' : P.kind === 'jar' ? P.n + ' jar capacity' : P.kind === 'mpass' ? 'the Monthly Pass and its +' + MP_JAR_BONUS + ' jar capacity' : 'the Weekly Event Pass';
+    if(!confirm('Order ' + (row.d.orderId || row.id) + ' (' + prodName(pid) + ', ' + (row.d.aed || 0) + ' AED) was refunded?\n\nThis marks it REFUNDED (not counted in the money any more) and takes back ' + what + ' from ' + email + '.')) return;
+    let text = '';
+    try {
+      await runTransaction(db, async t => {
+        const lr = doc(db, 'purchaseLog', row.id), pr = doc(db, 'players', email);
+        const ls = await t.get(lr), ps = await t.get(pr);
+        if(!ls.exists()) throw new Error('This purchase is not in the list any more.');
+        if(isRefunded(ls.data())) throw new Error('This purchase is already marked refunded.');
+        const now = Date.now();
+        if(ps.exists() && P){
+          const q = ps.data(), upd = { refunds: increment(1), adminRev: increment(1) };
+          if(P.kind === 'balls'){ const have = +q.balls || 0; upd.balls = Math.max(0, have - P.n); text = 'A purchase of ' + P.n + ' balls was refunded, so ' + Math.min(P.n, have) + ' balls were removed.'; if(have < P.n){ upd.refundAbuse = increment(1); upd.refundAbuseAt = now; } }
+          else if(P.kind === 'jar'){ upd.ballsLimit = Math.max(100, (+q.ballsLimit || 100) - P.n); text = 'A jar capacity purchase was refunded, so ' + P.n + ' jar capacity was removed.'; }
+          else if(P.kind === 'epass'){ if(q.eventPass && +q.eventPass.expiryDate > now) upd.eventPass = Object.assign({}, q.eventPass, { expiryDate: now - 1 }); text = 'A Weekly Event Pass purchase was refunded, so the pass was ended.'; }
+          else if(P.kind === 'mpass'){ const m = q.monthlyPass || {}; if(m.active){ upd.monthlyPass = Object.assign({}, m, { active: false, autoRenew: false, expiryDate: Math.min(+m.expiryDate || 0, now - 1), _jarBonusApplied: false }); if(m._jarBonusApplied) upd.ballsLimit = Math.max(100, (+q.ballsLimit || 100) - MP_JAR_BONUS); } text = 'A Monthly Pass payment was refunded, so the Monthly Pass was ended.'; }
+          t.update(pr, upd);
+        }
+        // voided:true too, so the game server's refund job never takes the same order back a second time
+        t.update(lr, { refunded: true, refundedAt: now, refundedBy: 'admin', voided: true, voidedAt: now });
+      });
+      if(text) await inbox(email, text, 'refund');
+      await logAction('refund – take back', prodName(pid) + ' · ' + (row.d.aed || 0) + ' AED · order ' + (row.d.orderId || row.id), email);
+      toast('Marked refunded and taken back'); openPlayer(email, flags);
+    } catch(e){ err(e); }
+  });
+  /* paid but did not get it: give exactly what the store product gives (same as the game server) */
+  $('pe-gp-go').onclick = async () => {
+    const pid = $('pe-gp').value, P = PRODUCTS[pid], store = $('pe-gp-store').value, ev = currentEvent();
+    if(!P) return;
+    if(P.kind === 'epass' && !ev){ toast('No event is running now — a Weekly Event Pass cannot be given.'); return; }
+    const oidIn = prompt('Order ID from ' + storeName(store) + ' (GPA.… or the Huawei order number).\nLeave empty if you have none.', '');
+    if(oidIn === null) return;
+    const oid = oidIn.trim(), logId = oid ? oid.replace(/[\/\s]/g, '_') : 'admin_' + Date.now();
+    try {
+      if(oid){ const ex = await getDoc(doc(db, 'purchaseLog', logId)); if(ex.exists()){ const x = ex.data(); toast('This order is already in Purchases (' + prodName(x.productId) + ', ' + fmt(x.at) + (isRefunded(x) ? ', REFUNDED' : '') + ') — nothing given.'); return; } }
+    } catch(e){ err(e); return; }
+    if(!confirm('Give ' + P.name + ' (' + P.aed + ' AED, ' + storeName(store) + ', order ' + (oid || 'none') + ') to ' + email + '?' + (P.kind === 'epass' ? '\nEvent: ' + evName(ev) : ''))) return;
+    try {
+      const now = Date.now();
+      await runTransaction(db, async t => {
+        const pr = doc(db, 'players', email), ps = await t.get(pr);
+        if(!ps.exists()) throw new Error('Player not found');
+        const q = ps.data(), upd = { totalPayments: increment(1), adminRev: increment(1) };
+        if(P.kind === 'balls') upd.balls = (+q.balls || 0) + P.n;   // paid balls are never cut by the jar (same as the server)
+        else if(P.kind === 'jar') upd.ballsLimit = increment(P.n);
+        else if(P.kind === 'mpass'){
+          const c = q.monthlyPass || {}, stillOn = !!(c.active && c.expiryDate && c.expiryDate > now);
+          upd.monthlyPass = { active: true, startDate: stillOn && c.startDate ? c.startDate : now, expiryDate: (stillOn ? +c.expiryDate : now) + 30 * DAY, autoRenew: stillOn ? !!c.autoRenew : false, _jarBonusApplied: true };
+          if(!c._jarBonusApplied) upd.ballsLimit = increment(MP_JAR_BONUS);
+        } else if(P.kind === 'epass'){
+          const hist = Array.isArray(q.eventPassHistory) ? q.eventPassHistory.slice(-30) : []; if(hist.indexOf(ev.id) < 0) hist.push(ev.id);
+          upd.eventPass = { eventId: ev.id, startDate: now, expiryDate: Math.min(ev.end, now + EVENT_PASS_MAX) }; upd.eventPassHistory = hist;
+        }
+        t.update(pr, upd);
+      });
+      let logged = true;
+      try { await setDoc(doc(db, 'purchaseLog', logId), { email, productId: pid, aed: P.aed, orderId: oid, token: '', at: now, via: 'admin-manual', verified: true, store }); }
+      catch(e){ logged = false; console.log('purchaseLog not written', e); }
+      await inbox(email, 'Glass Marble Balls Team gave you ' + P.name + ' for your purchase' + (oid ? ' (order ' + oid + ')' : '') + '. Thank you!', 'give product');
+      await logAction('give product', P.name + ' · ' + P.aed + ' AED · ' + storeName(store) + ' · order ' + (oid || 'none') + (logged ? '' : ' · NOT in Purchases (database rules refuse it)'), email);
+      toast(logged ? 'Given and added to Purchases' : 'Given. It is in the Action log (the database rules do not let this page add it to Purchases).'); openPlayer(email, flags);
+    } catch(e){ err(e); }
+  };
 }
 
 /* ---------------- PASSES ---------------- */
@@ -625,7 +749,7 @@ async function loadPasses(){
     rows.sort((a, b) => (a.d.monthlyPass.expiryDate || 0) - (b.d.monthlyPass.expiryDate || 0));
     const live = rows.filter(r => (r.d.monthlyPass.expiryDate || 0) > now).length;
     $('pass-sum').textContent = live + ' players have a running Monthly Pass (' + (rows.length - live) + ' more are marked active but already expired).';
-    $('pass-table').innerHTML = '<tr><th>Player</th><th>Bought / started</th><th>Expires</th><th>Last renewal</th><th>Renews</th><th>Status</th></tr>' + rows.map(r => { const m = r.d.monthlyPass; return `<tr class="click" data-email="${esc(r.id)}"><td>${esc(r.d.name || '')}<div class="mute small">${esc(r.id)}</div></td><td>${fmt(m.startDate)}</td><td>${fmt(m.expiryDate)}</td><td>${fmt(m.lastRenewal || m.renewedAt || m.startDate)}</td><td>${m.autoRenew ? 'yes' : 'no'}</td><td>${m.expiryDate > now ? '<span class="pill ok">running</span>' : '<span class="pill bad">expired</span>'} ${r.d.totalPayments ? '' : '<span class="pill warn">no payment (code?)</span>'}</td></tr>`; }).join('');
+    $('pass-table').innerHTML = '<tr><th>Player</th><th>Started</th><th>Expires</th><th>Renews</th><th>Status</th></tr>' + rows.map(r => { const m = r.d.monthlyPass; return `<tr class="click" data-email="${esc(r.id)}"><td>${esc(r.d.name || '')}<div class="mute small">${esc(r.id)}</div></td><td>${fmt(m.startDate)}</td><td>${fmt(m.expiryDate)}</td><td>${m.autoRenew ? 'yes' : 'no'}</td><td>${m.expiryDate > now ? '<span class="pill ok">running</span>' : '<span class="pill bad">expired</span>'} ${r.d.totalPayments ? '' : '<span class="pill warn">no payment (code?)</span>'}</td></tr>`; }).join('');
     $('pass-table').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openPlayer(tr.dataset.email));
     const ev = currentEvent();
     if(ev){
@@ -637,8 +761,9 @@ async function loadPasses(){
 }
 
 /* ---------------- PURCHASES ---------------- */
-function showBuys(rows){
-  $('o-table').innerHTML = '<tr><th>When</th><th>Player</th><th>Product</th><th>AED</th><th>Order ID</th><th>Credited by</th></tr>' + (rows.map(r => `<tr class="click" data-email="${esc(r.d.email)}"><td>${fmt(r.d.at)}</td><td>${esc(r.d.email)}</td><td>${esc(r.d.productId)}</td><td>${esc(r.d.aed)}</td><td class="small">${esc(r.d.orderId || r.id)}</td><td>${esc(r.d.via || '')}</td></tr>`).join('') || '<tr><td colspan=6 class="mute">Nothing found.</td></tr>');
+function showBuys(rows, searched){
+  const none = searched ? '<tr><td colspan=9><div class="note" style="margin:0">Not in our records: the server never gave this purchase. Check the order in Play Console / Huawei AppGallery Connect; if it was paid, open the player and use Give product.</div></td></tr>' : '<tr><td colspan=9 class="mute">Nothing found.</td></tr>';
+  $('o-table').innerHTML = '<tr><th>When</th><th>Player</th><th>Product</th><th>AED</th><th>Store</th><th>Checked</th><th>Status</th><th>Order ID</th><th>Given by</th></tr>' + (rows.map(r => `<tr class="click" data-email="${esc(r.d.email)}"><td>${fmt(r.d.at)}</td><td>${esc(r.d.email)}</td><td>${esc(prodName(r.d.productId))}</td><td>${esc(r.d.aed)}</td><td>${storeName(r.d.store)}</td><td>${checkedPill(r.d)}</td><td>${statusPill(r.d)}</td><td class="small">${esc(r.d.orderId || r.id)}</td><td class="small">${esc(viaName(r.d))}</td></tr>`).join('') || none);
   $('o-table').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openPlayer(tr.dataset.email));
 }
 async function loadPurchases(){ try { showBuys(snapRows(await getDocs(query(collection(db, 'purchaseLog'), orderBy('at', 'desc'), limit(100))))); } catch(e){ err(e); } }
@@ -649,31 +774,42 @@ $('btn-o-search').onclick = async () => {
     let rows = [];
     if(q.indexOf('@') > 0) rows = snapRows(await getDocs(query(collection(db, 'purchaseLog'), where('email', '==', q.toLowerCase()))));
     else {
-      const s = await getDoc(doc(db, 'purchaseLog', q)); if(s.exists()) rows.push({ id: s.id, d: s.data() });
+      const s = await getDoc(doc(db, 'purchaseLog', q.replace(/[\/\s]/g, '_'))); if(s.exists()) rows.push({ id: s.id, d: s.data() });
       if(!rows.length) rows = snapRows(await getDocs(query(collection(db, 'purchaseLog'), where('orderId', '==', q))));
     }
-    showBuys(rows.sort((a, b) => b.d.at - a.d.at));
+    showBuys(rows.sort((a, b) => b.d.at - a.d.at), true);
   } catch(e){ err(e); }
 };
 
 /* ---------------- HACK CHECK ---------------- */
 $('btn-scan').onclick = async () => {
   try {
+    $('h-table').innerHTML = '<tr><td class="mute">⏳ Checking…</td></tr>';
     const rows = snapRows(await getDocs(collection(db, 'players'))), max = +$('h-max').value || 5000, jump = +$('h-jump').value || 1000, now = Date.now(), out = [];
-    rows.forEach(r => {
+    const ok = ADM.hackOk || {}; let skipped = 0;
+    for(const r of rows){
+      if(ok[r.id]){ skipped++; continue; }   // you marked this player "Looks OK"
       const p = r.d, f = [], lim = (p.ballsLimit || 100) + (p.eventCapacity || 0), mp = p.monthlyPass || {};
-      if((p.balls || 0) > lim + 5) f.push('more balls than the jar holds (' + p.balls + ' / ' + lim + ')');
+      // bought balls are never cut by the jar (game server), so only players who never paid are checked here
+      if((p.balls || 0) > lim + 5 && !(p.totalPayments > 0)) f.push('more balls than the jar holds (' + p.balls + ' / ' + lim + ') and never paid');
       if(mp.active && mp.expiryDate > now && !p.totalPayments && !(p.voucherEventWindows || []).length) f.push('Monthly Pass with no payment and no code');
-      if((p.ballsLimit || 100) > 3000 && !p.totalPayments) f.push('very big jar (' + p.ballsLimit + ') with no payments');
+      if((p.ballsLimit || 100) > 3000 && !p.totalPayments){
+        // codes can give jar capacity too (players/{email}/redeemed): only the part no code explains counts
+        let codeCap = 0;
+        try { (await getDocs(collection(db, 'players', r.id, 'redeemed'))).forEach(c => { const x = c.data(); if(x.type === 'jarCapacity') codeCap += +x.amount || 0; else if(x.type === 'monthlyPass' || !x.type) codeCap += MP_JAR_BONUS; }); } catch(e){}
+        if((p.ballsLimit || 100) - codeCap > 3000) f.push('very big jar (' + p.ballsLimit + ') with no payments' + (codeCap ? ' (codes explain only ' + codeCap + ')' : ' and no codes'));
+      }
       if((p.balls || 0) >= max) f.push('very many balls (' + p.balls + ')');
       if(p.adminSnap && p.adminSnap.at && (p.balls || 0) - (p.adminSnap.balls || 0) > jump) f.push('+' + ((p.balls || 0) - p.adminSnap.balls) + ' balls since ' + fmt(p.adminSnap.at));
       if((p.totalWins || 0) > 0 && (p.totalGamesPlayed || 0) > 0 && p.totalWins > p.totalGamesPlayed) f.push('more wins than games played');
+      if(p.refundAbuse) f.push('asked a refund after using the bought balls (' + p.refundAbuse + '×' + (p.refundAbuseAt ? ', last ' + fmt(p.refundAbuseAt) : '') + ')');
       if(f.length) out.push({ id: r.id, d: p, f });
-    });
-    $('h-table').innerHTML = `<tr><th colspan=3>${rows.length} accounts checked · ${out.length} need a look</th></tr><tr><th>Player</th><th>Why</th><th>Balls</th></tr>` + out.map(o => `<tr class="click" data-email="${esc(o.id)}"><td>${esc(o.d.name || '')}<div class="mute small">${esc(o.id)}</div></td><td>${o.f.map(x => '<span class="pill bad">' + esc(x) + '</span>').join(' ')}</td><td>${esc(o.d.balls)}</td></tr>`).join('');
-    $('h-table').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openPlayer(tr.dataset.email));
+    }
+    $('h-table').innerHTML = `<tr><th colspan=3>${rows.length} accounts checked · ${out.length} need a look${skipped ? ' · ' + skipped + ' skipped (you marked them "Looks OK")' : ''} · ${fmt(now)}</th></tr><tr><th>Player</th><th>Why</th><th>Balls</th></tr>` + (out.map(o => `<tr class="click" data-email="${esc(o.id)}"><td>${esc(o.d.name || '')}<div class="mute small">${esc(o.id)}</div></td><td>${o.f.map(x => '<span class="pill bad">' + esc(x) + '</span>').join(' ')}</td><td>${esc(o.d.balls)}</td></tr>`).join('') || '<tr><td colspan=3 class="mute">Nothing strange found.</td></tr>');
+    $('h-table').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { const o = out.find(x => x.id === tr.dataset.email); openPlayer(tr.dataset.email, o ? o.f : null); });
     await logAction('hack check', out.length + ' flagged of ' + rows.length, '');
     ADM.lastHack = { at: Date.now(), count: out.length }; await setDoc(doc(db, 'adminData', 'settings'), { lastHack: ADM.lastHack }, { merge: true });
+    $('d-flag').textContent = out.length; $('d-flag-sub').textContent = 'checked ' + fmt(ADM.lastHack.at);
   } catch(e){ err(e); }
 };
 $('btn-snap').onclick = async () => {
@@ -817,8 +953,19 @@ async function loadCodes(){
     const rows = snapRows(await getDocs(collection(db, 'vouchers'))).sort((a, b) => (b.d.createdAt || 0) - (a.d.createdAt || 0));
     const desc = v => !('type' in v) ? 'Monthly Pass 30 days (old one-time code)' : v.type === 'balls' ? v.amount + ' balls' : v.type === 'monthlyPass' ? 'Monthly Pass ' + v.amount + ' days' : '+' + v.amount + ' jar capacity';
     $('c-table').innerHTML = '<tr><th>Code</th><th>Gives</th><th>Used</th><th>Expires</th><th>Status</th><th>Website</th><th></th></tr>' + rows.map(r => { const v = r.d, legacy = !('type' in v);
-      const st = legacy ? (v.used ? '<span class="pill bad">used by ' + esc(v.usedBy || '') + '</span>' : '<span class="pill ok">free</span>') : (v.active === false ? '<span class="pill bad">off</span>' : v.expiresAt && v.expiresAt < Date.now() ? '<span class="pill warn">expired</span>' : '<span class="pill ok">on</span>');
-      return `<tr><td><b>${esc(r.id)}</b><div class="mute small">${esc(v.note || '')}</div></td><td>${desc(v)}</td><td>${legacy ? (v.used ? 1 : 0) : (v.uses || 0) + (v.maxUses ? ' / ' + v.maxUses : '')}</td><td>${v.expiresAt ? fmt(v.expiresAt) : '–'}</td><td>${st}</td><td>${legacy ? '' : `<button class="b sm" data-pub="${esc(r.id)}" data-on="${v.public === false ? 0 : 1}">${v.public === false ? '🙈 hidden' : '🌐 shown'}</button>`}</td><td>${legacy ? '' : `<button class="b sm" data-tog="${esc(r.id)}" data-on="${v.active === false ? 0 : 1}">${v.active === false ? 'Switch on' : 'Switch off'}</button>`} <button class="b sm red" data-del="${esc(r.id)}">Delete</button></td></tr>`; }).join('');
+      const st = legacy ? (v.used ? '<span class="pill bad">used by ' + esc(v.usedBy || '') + '</span>' : '<span class="pill ok">free</span>') : (v.active === false ? '<span class="pill bad">off</span>' : v.expiresAt && v.expiresAt < Date.now() ? '<span class="pill warn">expired</span>' : v.maxUses && (v.uses || 0) >= v.maxUses ? '<span class="pill warn">used up</span>' : '<span class="pill ok">on</span>');
+      return `<tr><td><b>${esc(r.id)}</b><div class="mute small">${esc(v.note || '')}</div></td><td>${desc(v)}</td><td>${legacy ? (v.used ? 1 : 0) : (v.uses || 0) + (v.maxUses ? ' / ' + v.maxUses : '')}${legacy ? (v.usedAt ? '<div class="mute small">' + fmt(v.usedAt) + '</div>' : '') : v.lastUsedAt ? '<div class="mute small">last used ' + fmt(v.lastUsedAt) + '</div>' : ''}</td><td>${v.expiresAt ? fmt(v.expiresAt) : '–'}</td><td>${st}</td><td>${legacy ? '' : `<button class="b sm" data-pub="${esc(r.id)}" data-on="${v.public === false ? 0 : 1}">${v.public === false ? '🙈 hidden' : '🌐 shown'}</button>`}</td><td>${legacy ? '' : `<button class="b sm" data-edit="${esc(r.id)}">✏️ Edit</button> <button class="b sm" data-tog="${esc(r.id)}" data-on="${v.active === false ? 0 : 1}">${v.active === false ? 'Switch on' : 'Switch off'}</button>`} <button class="b sm red" data-del="${esc(r.id)}">Delete</button></td></tr>`; }).join('');
+    $('c-table').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+      const id = b.dataset.edit, r = rows.find(x => x.id === id); if(!r) return; const v = r.d;
+      modal(`<h2>✏️ Code ${esc(id)}</h2><p class="mute small">Gives: ${esc(desc(v))} · used ${esc(v.uses || 0)} times so far</p>
+        <div class="row"><label class="f">Max players (0 = no limit)<input id="ce-max" type="number" min="0" value="${esc(v.maxUses || 0)}"></label><label class="f">Ends (empty = never)<input id="ce-exp" type="datetime-local" value="${toLocalInput(v.expiresAt)}"></label><label class="f">Note (only you see it)<input id="ce-note" value="${esc(v.note || '')}"></label></div><br>
+        <button class="b green" id="ce-save">💾 Save</button>`);
+      $('ce-save').onclick = async () => {
+        const up = { maxUses: Math.max(0, Math.floor(+$('ce-max').value || 0)), expiresAt: fromLocalInput($('ce-exp').value) || 0, note: $('ce-note').value.trim() };
+        if(up.maxUses && up.maxUses < (v.uses || 0) && !confirm('It was already used ' + v.uses + ' times — more than ' + up.maxUses + '. It will simply count as used up. Save?')) return;
+        try { await updateDoc(doc(db, 'vouchers', id), up); await logAction('edit code', id + ': max ' + (up.maxUses || 'no limit') + ', ends ' + (up.expiresAt ? fmt(up.expiresAt) : 'never'), ''); toast('Saved'); closeModal(); loadCodes(); } catch(e){ err(e); }
+      };
+    });
     $('c-table').querySelectorAll('[data-tog]').forEach(b => b.onclick = async () => { try { await updateDoc(doc(db, 'vouchers', b.dataset.tog), { active: b.dataset.on !== '1' }); await logAction('code ' + (b.dataset.on === '1' ? 'off' : 'on'), b.dataset.tog, ''); loadCodes(); } catch(e){ err(e); } });
     $('c-table').querySelectorAll('[data-pub]').forEach(b => b.onclick = async () => { try { await updateDoc(doc(db, 'vouchers', b.dataset.pub), { public: b.dataset.on !== '1' }); await logAction('code ' + (b.dataset.on === '1' ? 'hidden from' : 'shown on') + ' website', b.dataset.pub, ''); loadCodes(); } catch(e){ err(e); } });
     $('c-table').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if(!confirm('Delete code ' + b.dataset.del + '?')) return; try { await deleteDoc(doc(db, 'vouchers', b.dataset.del)); await logAction('delete code', b.dataset.del, ''); loadCodes(); } catch(e){ err(e); } });
@@ -830,19 +977,21 @@ $('btn-f-load').onclick = loadFeedback;
 async function loadFeedback(){
   try {
     // only feedback from the game (website visitor feedback is on the website admin page)
-    const rows = snapRows(await getDocs(query(collection(db, 'feedback'), orderBy('at', 'desc'), limit(300)))).filter(r => r.d.appVersion !== 'website').slice(0, 200);
-    $('f-table').innerHTML = '<tr><th>When</th><th>From</th><th>Feedback</th><th>Status</th></tr>' + (rows.map(r => `<tr class="click" data-id="${esc(r.id)}"><td class="small">${fmt(r.d.at)}</td><td>${esc(r.d.name || '')}<div class="mute small">${esc(r.d.email || 'guest')}</div></td><td>${esc((r.d.text || '').slice(0, 120))}${(r.d.text || '').length > 120 ? '…' : ''}</td><td>${r.d.status === 'done' ? '<span class="pill ok">done</span>' : '<span class="pill warn">new</span>'}</td></tr>`).join('') || '<tr><td colspan=4 class="mute">No feedback yet.</td></tr>');
+    // a "!= website" query would hide feedback without an app version and sort by version, so: newest 1000, then filter
+    const rows = snapRows(await getDocs(query(collection(db, 'feedback'), orderBy('at', 'desc'), limit(1000)))).filter(r => r.d.appVersion !== 'website').slice(0, 300);
+    $('f-table').innerHTML = '<tr><th>When</th><th>From</th><th>Feedback</th><th>Status</th></tr>' + (rows.map(r => `<tr class="click" data-id="${esc(r.id)}"><td class="small">${fmt(r.d.at)}</td><td>${esc(r.d.name || '')}<div class="mute small">${esc(r.d.email || 'guest')}</div></td><td>${esc((r.d.text || '').slice(0, 120))}${(r.d.text || '').length > 120 ? '…' : ''}</td><td>${r.d.status === 'done' ? '<span class="pill ok">done</span>' + (r.d.repliedAt ? '<div class="mute small">replied</div>' : '') : '<span class="pill warn">new</span>'}</td></tr>`).join('') || '<tr><td colspan=4 class="mute">No feedback yet.</td></tr>');
     $('f-table').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { const r = rows.find(x => x.id === tr.dataset.id); openFeedback(r); });
   } catch(e){ err(e); }
 }
 function openFeedback(r){
   const f = r.d;
   modal(`<h2>💬 Feedback</h2><p class="mute small">${fmt(f.at)} · ${esc(f.name || '')} ${esc(f.email || 'guest')} · ${esc(f.appVersion || '')}</p><pre>${esc(f.text)}</pre><p class="mute small">${esc(f.device || '')}</p>
+  ${f.reply ? `<p class="small"><b>Your reply</b> (${fmt(f.repliedAt)}):</p><pre>${esc(f.reply)}</pre>` : ''}
   ${f.email ? '<label class="f">Reply in the player\'s Inbox<textarea id="fb-reply"></textarea></label><br><button class="b gold" id="fb-send">Send reply</button> ' : ''}
   <button class="b green" id="fb-done">Mark done</button> <button class="b red" id="fb-del">Delete</button>`);
-  if($('fb-send')) $('fb-send').onclick = async () => { const t = $('fb-reply').value.trim(); if(!t) return; try { await inbox(f.email, 'Reply to your feedback: ' + t, 'feedback reply'); await updateDoc(doc(db, 'feedback', r.id), { status: 'done' }); await logAction('feedback reply', t, f.email); toast('Sent'); closeModal(); loadFeedback(); } catch(e){ err(e); } };
-  $('fb-done').onclick = async () => { try { await updateDoc(doc(db, 'feedback', r.id), { status: 'done' }); closeModal(); loadFeedback(); } catch(e){ err(e); } };
-  $('fb-del').onclick = async () => { try { await deleteDoc(doc(db, 'feedback', r.id)); closeModal(); loadFeedback(); } catch(e){ err(e); } };
+  if($('fb-send')) $('fb-send').onclick = async () => { const t = $('fb-reply').value.trim(); if(!t) return; try { await inbox(f.email, 'Reply to your feedback: ' + t, 'feedback reply'); await updateDoc(doc(db, 'feedback', r.id), { status: 'done', reply: t, repliedAt: Date.now() }); await logAction('feedback reply', t, f.email); toast('Sent'); closeModal(); loadFeedback(); } catch(e){ err(e); } };
+  $('fb-done').onclick = async () => { try { await updateDoc(doc(db, 'feedback', r.id), { status: 'done' }); await logAction('feedback done', (f.text || '').slice(0, 200), f.email || 'guest'); closeModal(); loadFeedback(); } catch(e){ err(e); } };
+  $('fb-del').onclick = async () => { if(!confirm('Delete this feedback for good?')) return; try { await deleteDoc(doc(db, 'feedback', r.id)); await logAction('feedback deleted', (f.text || '').slice(0, 200), f.email || 'guest'); closeModal(); loadFeedback(); } catch(e){ err(e); } };
 }
 
 /* ---------------- LOG ---------------- */
@@ -913,7 +1062,7 @@ let USAGE = null, CHECK = {};
 function ago(t){ if(!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
 function paintCheck(){
   const row = (name, st) => `<p style="margin:4px 0"><b>${name}:</b> ${st || '<span class="mute">not checked yet</span>'}</p>`;
-  $('u-check').innerHTML = row('Google / Firebase bill this month', CHECK.bill) + row('Google meters (database, server)', CHECK.meters) + row('AdMob earnings', CHECK.admob);
+  $('u-check').innerHTML = row('Google / Firebase bill this month', CHECK.bill) + row('Google meters (database, server)', CHECK.meters) + row('AdMob earnings', CHECK.admob) + row('Unity Ads earnings', CHECK.unity) + row('Meta Audience Network earnings', CHECK.meta);
 }
 async function renderBilling(){
   $('conn-st').textContent = '';
@@ -1009,16 +1158,20 @@ $('btn-meta-save').onclick = async () => {
 /* ---------------- ADS EARNINGS: AdMob (with Meta + Unity when they run through AdMob) + Unity direct + Meta ---------------- */
 const ymd = d => ({ year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() });
 const NETS = ['admob', 'unity', 'meta'], NET_NAME = { admob: 'Google AdMob', unity: 'Unity Ads', meta: 'Meta Audience Network' };
-let ADS = null;   // { d:{admob:{usd,shown},unity:..,meta:..}, w:.., m:.., count:{d:{admob:n..}} }
+let ADS = null;   // { d:{admob:{aed,shown},unity:..,meta:..}, w:.., m:.. } — all money already in AED
+let ADMOB_CUR = '';   // the currency AdMob's report says it uses (header.localizationSettings.currencyCode)
 async function admobRange(fromDate, toDate){
   const j = await gapi('https://admob.googleapis.com/v1/accounts/' + ADMOB_PUBLISHER + '/mediationReport:generate', { method: 'POST', body: JSON.stringify({ reportSpec: {
     dateRange: { startDate: ymd(fromDate), endDate: ymd(toDate) }, dimensions: ['APP', 'AD_SOURCE'], metrics: ['ESTIMATED_EARNINGS', 'IMPRESSIONS'] } }) });
-  const r = { admob: { usd: 0, shown: 0 }, unity: { usd: 0, shown: 0 }, meta: { usd: 0, shown: 0 } };
+  const r = { admob: { aed: 0, shown: 0 }, unity: { aed: 0, shown: 0 }, meta: { aed: 0, shown: 0 } };
+  // the report's first part (header) says the money currency: the AdMob account currency, AED or US$ or other
+  const hd = (Array.isArray(j) ? j : []).find(x => x && x.header), cur = (hd && hd.header.localizationSettings && hd.header.localizationSettings.currencyCode) || 'USD';
+  ADMOB_CUR = cur;
   (Array.isArray(j) ? j : []).forEach(x => { const row = x.row; if(!row) return; const dv = row.dimensionValues || {};
     if(!/glass marble/i.test((dv.APP && dv.APP.displayLabel) || '')) return;
     const src = ((dv.AD_SOURCE && dv.AD_SOURCE.displayLabel) || '').toLowerCase();
     const net = /meta|facebook/.test(src) ? 'meta' : /unity/.test(src) ? 'unity' : 'admob';
-    r[net].usd += +(row.metricValues.ESTIMATED_EARNINGS && row.metricValues.ESTIMATED_EARNINGS.microsValue || 0) / 1e6;
+    r[net].aed += toAED(+(row.metricValues.ESTIMATED_EARNINGS && row.metricValues.ESTIMATED_EARNINGS.microsValue || 0) / 1e6, cur);
     r[net].shown += +(row.metricValues.IMPRESSIONS && row.metricValues.IMPRESSIONS.integerValue || 0); });
   return r;
 }
@@ -1031,14 +1184,15 @@ async function ourCounts(fromMs){
 async function loadAdEarnings(){
   const today = new Date(), w = new Date(Date.now() - 6 * DAY), m = new Date(Date.now() - 29 * DAY);
   const utc0 = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
-  const res = { d: {}, w: {}, m: {} }; NETS.forEach(n => ['d', 'w', 'm'].forEach(k => res[k][n] = { usd: null, shown: null }));
+  await RATE_P;   // the live US$ -> AED rate first
+  const res = { d: {}, w: {}, m: {} }; NETS.forEach(n => ['d', 'w', 'm'].forEach(k => res[k][n] = { aed: null, shown: null }));
   const counts = { d: await ourCounts(utc0), w: await ourCounts(utc0 - 6 * DAY), m: await ourCounts(utc0 - 29 * DAY) };
   {
     try {
       const [a, b, c] = await Promise.all([admobRange(today, today), admobRange(w, today), admobRange(m, today)]);
       $('btn-admob-link').style.display = 'none';
-      [['d', a], ['w', b], ['m', c]].forEach(([k, r]) => NETS.forEach(n => { if(r[n].usd || r[n].shown || n === 'admob'){ res[k][n] = { usd: r[n].usd, shown: r[n].shown }; } }));
-      CHECK.admob = '<span style="color:var(--green)">✔ AED ' + a.admob.usd.toFixed(2) + ' today · read ' + ago(Date.now()) + '</span>';
+      [['d', a], ['w', b], ['m', c]].forEach(([k, r]) => NETS.forEach(n => { if(r[n].aed || r[n].shown || n === 'admob'){ res[k][n] = { aed: r[n].aed, shown: r[n].shown }; } }));
+      CHECK.admob = '<span style="color:var(--green)">✔ AED ' + a.admob.aed.toFixed(2) + ' today · read ' + ago(Date.now()) + (ADMOB_CUR && ADMOB_CUR !== 'AED' ? ' · AdMob reports in ' + esc(ADMOB_CUR) + ', changed to AED' : ' · AdMob reports in AED') + '</span>';
     } catch(e){
       if(/NOT_LINKED|NEEDS_RELINK/.test(e.message)){ $('btn-admob-link').style.display = ''; CHECK.admob = '<span style="color:var(--yellow)">press "Allow AdMob (one time only)" above</span>'; }
       else CHECK.admob = '<span style="color:var(--yellow)">' + esc(e.message) + '</span>';
@@ -1047,12 +1201,13 @@ async function loadAdEarnings(){
   if(ADM.unityKey || ADM.metaToken){
     try {
       const r = (await httpsCallable(getFunctions(app), 'adminAdStats')({})).data || {};
-      ['unity', 'meta'].forEach(n => { if(r[n]) ['d', 'w', 'm'].forEach(k => { if(r[n][k]){ const cur = res[k][n]; res[k][n] = { usd: (cur.usd || 0) + r[n][k].usd, shown: Math.max(cur.shown || 0, r[n][k].shown) }; } }); });
+      // Unity and Meta report in US$: changed to AED with the live rate
+      ['unity', 'meta'].forEach(n => { if(r[n]) ['d', 'w', 'm'].forEach(k => { if(r[n][k]){ const cur = res[k][n]; res[k][n] = { aed: (cur.aed || 0) + (+r[n][k].usd || 0) * USD_AED, shown: Math.max(cur.shown || 0, r[n][k].shown) }; } }); });
       CHECK.unity = r.errors && r.errors.unity ? '<span style="color:var(--yellow)">' + esc(r.errors.unity) + '</span>' : r.unity ? '<span style="color:var(--green)">✔ read ' + ago(Date.now()) + '</span>' : '<span class="mute">add the Unity key below</span>';
-      CHECK.meta = r.errors && r.errors.meta ? '<span style="color:var(--yellow)">' + esc(r.errors.meta) + '</span>' : r.meta ? '<span style="color:var(--green)">✔ read ' + ago(Date.now()) + '</span>' : (res.d.meta.usd != null ? '<span style="color:var(--green)">✔ through AdMob</span>' : '<span class="mute">add the Meta token below</span>');
+      CHECK.meta = r.errors && r.errors.meta ? '<span style="color:var(--yellow)">' + esc(r.errors.meta) + '</span>' : r.meta ? '<span style="color:var(--green)">✔ read ' + ago(Date.now()) + '</span>' : (res.d.meta.aed != null ? '<span style="color:var(--green)">✔ through AdMob</span>' : '<span class="mute">add the Meta token below</span>');
     } catch(e){ const msg = /not-found|internal|NOT_FOUND/i.test(String(e.code || e.message)) ? 'needs the Blaze plan + SETUP.bat (server)' : e.message;
-      if(ADM.unityKey) CHECK.unity = '<span style="color:var(--yellow)">' + esc(msg) + '</span>'; if(ADM.metaToken && res.d.meta.usd == null) CHECK.meta = '<span style="color:var(--yellow)">' + esc(msg) + '</span>'; }
-  } else { CHECK.unity = '<span class="mute">add the Unity key below</span>'; if(res.d.meta.usd == null) CHECK.meta = '<span class="mute">through AdMob after "Connect", or add the Meta token</span>'; else CHECK.meta = '<span style="color:var(--green)">✔ through AdMob</span>'; }
+      if(ADM.unityKey) CHECK.unity = '<span style="color:var(--yellow)">' + esc(msg) + '</span>'; if(ADM.metaToken && res.d.meta.aed == null) CHECK.meta = '<span style="color:var(--yellow)">' + esc(msg) + '</span>'; }
+  } else { CHECK.unity = '<span class="mute">add the Unity key below</span>'; if(res.d.meta.aed == null) CHECK.meta = '<span class="mute">through AdMob after "Allow AdMob", or add the Meta token below</span>'; else CHECK.meta = '<span style="color:var(--green)">✔ through AdMob</span>'; }
   // ads shown: the report number, or our own phone count when the report has none
   ['d', 'w', 'm'].forEach(k => NETS.forEach(n => { const x = res[k][n]; x.ours = counts[k][n]; if(x.shown == null || (!x.shown && x.ours)) x.shown = x.ours; }));
   ADS = res;
@@ -1060,21 +1215,21 @@ async function loadAdEarnings(){
   const ids = { admob: 'a', unity: 'u', meta: 'f' };
   ['d', 'w', 'm'].forEach(k => {
     let tot = 0, any = false, shown = 0;
-    NETS.forEach(n => { const x = res[k][n]; $('e-' + ids[n] + '-' + k).textContent = money(x.usd); if(x.usd != null){ tot += x.usd; any = true; } shown += x.shown || 0; });
+    NETS.forEach(n => { const x = res[k][n]; $('e-' + ids[n] + '-' + k).textContent = money(x.aed); if(x.aed != null){ tot += x.aed; any = true; } shown += x.shown || 0; });
     $('e-t-' + k).textContent = any ? 'AED ' + tot.toFixed(2) : '–'; $('e-i-' + k).textContent = shown;
-    if(k === 'd'){ $('d-ads').textContent = any ? 'AED ' + tot.toFixed(2) : '–'; if($('u-ads')){ $('u-ads').textContent = any ? 'AED ' + tot.toFixed(2) : '–'; $('u-ads-sub').textContent = shown + ' ads shown today · AdMob ' + money(res.d.admob.usd) + ' · Unity ' + money(res.d.unity.usd) + ' · Meta ' + money(res.d.meta.usd); } }
+    if(k === 'd'){ $('d-ads').textContent = any ? 'AED ' + tot.toFixed(2) : '–'; if($('u-ads')){ $('u-ads').textContent = any ? 'AED ' + tot.toFixed(2) : '–'; $('u-ads-sub').textContent = shown + ' ads shown today · AdMob ' + money(res.d.admob.aed) + ' · Unity ' + money(res.d.unity.aed) + ' · Meta ' + money(res.d.meta.aed); } }
   });
   $('e-note').textContent = any0() ? '' : 'Press "Allow AdMob (one time only)" in Usage & Costs to see the money.';
   paintCheck();
 }
-function any0(){ return ADS && NETS.some(n => ADS.d[n].usd != null); }
+function any0(){ return ADS && NETS.some(n => ADS.d[n].aed != null); }
 function openAds(){
   const r = ADS; const money = v => v == null ? '<span class="mute">–</span>' : '<b>AED ' + v.toFixed(2) + '</b>';
   if(!r){ toast('Loading…'); loadAdEarnings().then(openAds); return; }
-  const tot = k => NETS.some(n => r[k][n].usd != null) ? 'AED ' + NETS.reduce((s, n) => s + (r[k][n].usd || 0), 0).toFixed(2) : '–';
+  const tot = k => NETS.some(n => r[k][n].aed != null) ? 'AED ' + NETS.reduce((s, n) => s + (r[k][n].aed || 0), 0).toFixed(2) : '–';
   modal(`<h2>📺 Ads earnings</h2><p class="help">Ads shown = from the network's report (or counted by the game when the report has none yet). Earnings can be a few hours late.</p>
   <div class="scroll"><table><tr><th>Network</th><th>Today: ads shown</th><th>Today: earned</th><th>7 days</th><th>30 days</th></tr>` +
-    NETS.map(n => `<tr><td><b>${NET_NAME[n]}</b></td><td>${r.d[n].shown || 0}</td><td>${money(r.d[n].usd)}</td><td>${money(r.w[n].usd)}</td><td>${money(r.m[n].usd)}</td></tr>`).join('') +
+    NETS.map(n => `<tr><td><b>${NET_NAME[n]}</b></td><td>${r.d[n].shown || 0}</td><td>${money(r.d[n].aed)}</td><td>${money(r.w[n].aed)}</td><td>${money(r.m[n].aed)}</td></tr>`).join('') +
     `<tr><th>All together</th><th>${NETS.reduce((s, n) => s + (r.d[n].shown || 0), 0)}</th><th>${tot('d')}</th><th>${tot('w')}</th><th>${tot('m')}</th></tr></table></div>`);
 }
 $('box-ads').onclick = openAds;
@@ -1131,7 +1286,11 @@ async function loadStores(){
     const t = await auth.currentUser.getIdToken();
     const r = await fetch('https://us-central1-glass-marble-balls.cloudfunctions.net/storeDownloads', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ pkg: 'com.sahilsheemar.glassmarbleballs', name: 'Glass Marble Balls' }) });
     const d = await r.json(); if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
-    STORES = d; $('d-downloads').textContent = Number(d.total || 0).toLocaleString(); $('d-downloads-sub').textContent = 'total from every store';
+    STORES = d; $('d-downloads').textContent = Number(d.total || 0).toLocaleString();
+    // one line per store under the total (Google Play reports are about 1 week late)
+    const part = (name, x) => x && x.available !== false && x.total ? esc(name) + ' ' + Number(x.total).toLocaleString() : '';
+    const parts = [part('Google Play', d.play), part('Huawei', d.huawei), part('Uptodown', d.uptodown), part('Website', d.website)].concat((d.others || []).map(o => part(o.name || o.id, o))).filter(Boolean);
+    $('d-downloads-sub').innerHTML = parts.length ? parts.join('<br>') : 'total from every store';
   } catch(e){ STORES = { err: e.message }; $('d-downloads-sub').textContent = 'could not load: ' + e.message; }
 }
 </script>
