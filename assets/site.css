@@ -863,3 +863,36 @@
   .qr-cam video { width: 100%; height: 100%; object-fit: cover; display: none; }
   .qr-frame { position: absolute; inset: 16%; border: 3px solid rgba(255,216,111,0.85); border-radius: 18px; box-shadow: 0 0 0 999px rgba(0,0,0,0.25); pointer-events: none; }
   .qr-camtxt { position: absolute; left: 10px; right: 10px; bottom: 12px; text-align: center; font-size: 0.82em; color: #e8e6f5; text-shadow: 0 1px 3px #000; }
+  /* Bugs Finder */
+  .bf-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 4px; font-size: 0.85em; color: #c9c6e0; }
+  .bf-row input { display: none; }
+  .bf-row span { min-width: 0; overflow-wrap: anywhere; }
+  .tdrop.over { border-color: #ffd86f; background: rgba(255,216,111,0.14); }
+  #bfName { overflow-wrap: anywhere; }
+  #bfGo { width: 100%; margin-top: 14px; font-size: 1em; padding: 14px 20px; }
+  #bfResult { scroll-margin-top: 130px; text-align: left; }
+  .bf-app { overflow-wrap: anywhere; }
+  .bf-stats { grid-template-columns: repeat(3, 1fr); margin: 14px 0 6px; }
+  .bf-stats .error b { color: #ff8f8f; }
+  .bf-stats .warning b { color: #ffd86f; }
+  .bf-stats .info b { color: #8fc7ff; }
+  .bf-ok { color: #5fe3a1; font-weight: 700; margin-top: 10px; }
+  .bf-jump { margin-top: 10px; }
+  .bf-fail { color: #ff8f8f; text-align: left; }
+  .tbox h4 { margin: 18px 0 8px; font-size: 0.95em; color: #fff; }
+  .bf-list { list-style: none; margin: 0; padding: 0; }
+  .bf-list > li { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; font-size: 0.92em; line-height: 1.5; }
+  .bf-list > .error > b { color: #ff8f8f; }
+  .bf-list > .warning > b { color: #ffd86f; }
+  .bf-list > .info > b { color: #8fc7ff; }
+  .bf-list p { margin: 4px 0 0; color: #d9d6ee; }
+  .bf-list ul { margin: 8px 0 0; padding-left: 18px; font: 0.86em/1.55 Consolas, 'Courier New', monospace; color: #b8b4d8; overflow-wrap: anywhere; }
+  .bf-list a { display: inline-block; margin-top: 6px; color: #ffd86f; font-size: 0.92em; }
+  .bf-ask p { color: #d9d6ee; font-size: 0.92em; line-height: 1.55; margin: 0 0 12px; }
+  .bf-ask .tchip { text-decoration: none; padding: 10px 16px; font-size: 0.9em; color: #ffd86f; border-color: rgba(255,216,111,0.55); }
+  .bf-ask .tchip:hover, .bf-ask .tchip:focus-visible { background: rgba(255,216,111,0.18); }
+  .bf-ask .tmeta { color: #9a96c2; font-size: 0.78em; margin: 10px 0 0; }
+  .bf-ask textarea { margin-top: 10px; font-size: 0.82em; }
+  .bf-state { color: #5fe3a1; font-weight: 600; font-size: 0.9em; }
+  .bf-copy { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; }
+  @media (max-width: 420px) { .bf-stats .tstat { padding: 10px 4px; } }

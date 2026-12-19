@@ -514,7 +514,7 @@ var TOOLS = {
   currency: 'Currency Converter', gold: 'Gold & Silver Price', stocks: 'Stock Market', weather: 'Weather & Air Quality',
   calendar: 'World Calendar', calc: 'Calculator', image: 'Image Compressor & Resizer', qr: 'QR Code Scanner & Generator',
   password: 'Password Generator', words: 'Word Counter', crypto: 'Crypto Prices',
-  bg: 'Background Remover', pdf: 'PDF Tools', prompt: 'Photo to Prompt', speed: 'Internet Speed Test'
+  bg: 'Background Remover', pdf: 'PDF Tools', prompt: 'Photo to Prompt', speed: 'Internet Speed Test', bugs: 'Bugs Finder'
 };
 var TOOL_SUB = {
   currency: 'Convert any world currency at the latest market rate.',
@@ -531,7 +531,8 @@ var TOOL_SUB = {
   bg: 'Remove the background from any photo with AI, right on your device.',
   pdf: 'Photos to PDF, merge PDFs and compress PDF. View and download.',
   prompt: 'Get an AI image prompt from any photo.',
-  speed: 'Check your download speed, upload speed and ping.'
+  speed: 'Check your download speed, upload speed and ping.',
+  bugs: 'Check your Android app before you upload it to a store.'
 };
 /* old links (v7) still work */
 var TOOL_ALIAS = { emi: ['calc', 'emi'], age: ['calc', 'age'], percent: ['calc', 'percent'], unit: ['calc', 'unit'] };
@@ -552,8 +553,16 @@ function openTool(key, sub) {
   showView('tool');
   try { history.replaceState(null, '', '#' + tSlug(TOOLS[key])); } catch (e) {}
   document.title = TOOLS[key] + ' - Free Online Tool | Games Crusher 97';
-  var init = { currency: fxInit, gold: auInit, stocks: stInit, weather: wxInit, calendar: clInit, calc: calcInit, image: imInit, qr: qrInit, password: pwInit, words: wcInit, bg: bgInit, pdf: pdfInit, prompt: ppInit, crypto: crInit, speed: function(f){ if (window.spInit) spInit(f); else window.spWant = 1; } }[key];
+  var init = { currency: fxInit, gold: auInit, stocks: stInit, weather: wxInit, calendar: clInit, calc: calcInit, image: imInit, qr: qrInit, password: pwInit, words: wcInit, bg: bgInit, pdf: pdfInit, prompt: ppInit, crypto: crInit, speed: function(f){ if (window.spInit) spInit(f); else window.spWant = 1; }, bugs: bfInit }[key];
   if (!toolInit[key]) { toolInit[key] = true; init(true); } else init(false);
+}
+/* Bugs Finder: loaded only when it is opened */
+function bfInit(first) {
+  if (!first) return;
+  import('/assets/bugs-finder/ui.js').then(function(m) { m.init(); }).catch(function() {
+    toolInit.bugs = false;
+    tEl('bfResult').textContent = 'The tool could not be loaded. Please check your internet and open it again.';
+  });
 }
 function goBack() {
   var cur = document.querySelector('.view.active');
@@ -2256,7 +2265,7 @@ function openVGame(g) {
   if (OLD[h]) { setTimeout(function() { openTool(OLD[h]); }, 0); return; }
   Object.keys(TOOLS).forEach(function(k) { if (tSlug(TOOLS[k]) === h) setTimeout(function() { openTool(k); }, 0); });
 })();
-Object.assign(SHOTS, {"t_crypto":[["img/shots/t_crypto-1.jpg",400,813],["img/shots/t_crypto-2.jpg",400,813],["img/shots/t_crypto-3.jpg",400,813]],"t_currency":[["img/shots/t_currency-1.jpg",400,813],["img/shots/t_currency-2.jpg",400,813]],"t_gold":[["img/shots/t_gold-1.jpg",400,813],["img/shots/t_gold-2.jpg",400,813]],"t_stocks":[["img/shots/t_stocks-1.jpg",400,813],["img/shots/t_stocks-2.jpg",400,813]],"t_image":[["img/shots/t_image-1.jpg",400,813],["img/shots/t_image-2.jpg",400,813]],"t_password":[["img/shots/t_password-1.jpg",400,813],["img/shots/t_password-2.jpg",400,813]],"t_words":[["img/shots/t_words-1.jpg",400,813],["img/shots/t_words-2.jpg",400,813]],"t_speed":[["img/shots/t_speed-1.jpg",400,813],["img/shots/t_speed-2.jpg",400,813]],"t_calc":[["img/shots/t_calc-1.jpg",400,813],["img/shots/t_calc-2.jpg",400,813],["img/shots/t_calc-3.jpg",400,813]],"t_weather":[["img/shots/t_weather-1.jpg",400,813],["img/shots/t_weather-2.jpg",400,813]],"t_calendar":[["img/shots/t_calendar-1.jpg",400,813],["img/shots/t_calendar-2.jpg",400,813]],"t_qr":[["img/shots/t_qr-1.jpg",400,813],["img/shots/t_qr-2.jpg",400,813]]});
+Object.assign(SHOTS, {"t_crypto":[["img/shots/t_crypto-1.jpg",400,813],["img/shots/t_crypto-2.jpg",400,813],["img/shots/t_crypto-3.jpg",400,813]],"t_currency":[["img/shots/t_currency-1.jpg",400,813],["img/shots/t_currency-2.jpg",400,813]],"t_gold":[["img/shots/t_gold-1.jpg",400,813],["img/shots/t_gold-2.jpg",400,813]],"t_stocks":[["img/shots/t_stocks-1.jpg",400,813],["img/shots/t_stocks-2.jpg",400,813]],"t_image":[["img/shots/t_image-1.jpg",400,813],["img/shots/t_image-2.jpg",400,813]],"t_password":[["img/shots/t_password-1.jpg",400,813],["img/shots/t_password-2.jpg",400,813]],"t_words":[["img/shots/t_words-1.jpg",400,813],["img/shots/t_words-2.jpg",400,813]],"t_speed":[["img/shots/t_speed-1.jpg",400,813],["img/shots/t_speed-2.jpg",400,813]],"t_calc":[["img/shots/t_calc-1.jpg",400,813],["img/shots/t_calc-2.jpg",400,813],["img/shots/t_calc-3.jpg",400,813]],"t_weather":[["img/shots/t_weather-1.jpg",400,813],["img/shots/t_weather-2.jpg",400,813]],"t_calendar":[["img/shots/t_calendar-1.jpg",400,813],["img/shots/t_calendar-2.jpg",400,813]],"t_bugs":[["img/shots/t_bugs-1.jpg",400,813],["img/shots/t_bugs-2.jpg",400,813]],"t_qr":[["img/shots/t_qr-1.jpg",400,813],["img/shots/t_qr-2.jpg",400,813]]});
 
 buildShots();
 renderDay();
