@@ -175,7 +175,7 @@ table tr:hover td{ background:rgba(255,255,255,.025); }
     <div class="card">
       <h2>📋 Per app</h2>
       <div class="scroll"><table id="m-table"></table></div>
-      <p class="help" style="margin:8px 0 0">Estimated earnings (AdMob for apps, AdSense for the website), in AED. Every new app on your AdMob account (for example Loviko) is added here by itself. Can be a few hours late.</p>
+      <p class="help" style="margin:8px 0 0">Estimated earnings (AdMob and Huawei Ads for apps, AdSense for the website), in AED. Every new app on your AdMob account (for example Loviko) is added here by itself. Can be a few hours late.</p>
     </div>
   </section>
 
@@ -812,6 +812,21 @@ async function admob30() {
     rows.push({ day: dv.DATE && dv.DATE.value, app: (dv.APP && dv.APP.displayLabel) || 'App', v: conv(+(mv.ESTIMATED_EARNINGS && mv.ESTIMATED_EARNINGS.microsValue || 0) / 1e6, cur), ads: +(mv.IMPRESSIONS && mv.IMPRESSIONS.integerValue || 0) }); });
   return { rows, cur };
 }
+// Huawei Ads (Petal): last 32 days per day and per app + the all-time sum, through the admin server
+let HWADS_P = null;
+function huaweiAds() {
+  if (!HWADS_P) { HWADS_P = (async () => {
+    const t = await auth.currentUser.getIdToken();
+    const j = await fetch('https://us-central1-glass-marble-balls.cloudfunctions.net/adsEarnings', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ app: 'all' }) }).then(r => r.json());
+    if (j.error || j.huawei.error) throw new Error(j.error || j.huawei.error);
+    return j.huawei;
+  })(); HWADS_P.catch(() => {}).finally(() => setTimeout(() => { HWADS_P = null; }, 30000)); }
+  return HWADS_P;
+}
+async function huawei30() {
+  const h = await huaweiAds();
+  return h.rows.map(x => ({ day: x.day, app: x.name + ' (Huawei)', v: conv(x.v, h.currency), ads: x.ads }));
+}
 // AdSense (website): last 30 days per day
 async function adsense30() {
   const a = await gcall({ url: 'https://adsense.googleapis.com/v2/accounts' });
@@ -844,7 +859,8 @@ async function loadAllTime() {
       }
     } catch (e) {}
   }
-  $('m-all').textContent = aed(sum) + (nc.length ? ' + ' + nc.join(' + ') + ' (not converted)' : '');
+  let hwMiss = false; try { const h = await huaweiAds(); sum += convA(h.all, h.currency); } catch (e) { hwMiss = true; }
+  $('m-all').textContent = aed(sum) + (hwMiss ? ' (without Huawei)' : '') + (nc.length ? ' + ' + nc.join(' + ') + ' (not converted)' : '');
   window.ADS_ALL = sum; drawGrand();
 }
 function drawGrand() { if (window.ADS_ALL == null || window.BUY_ALL == null) return; $('d-grand').textContent = aed(window.ADS_ALL + window.BUY_ALL); }
@@ -855,6 +871,7 @@ async function loadMoney() {
   await rates(); Object.keys(NOCONV).forEach(k => delete NOCONV[k]);
   let rows = [], notes = [];
   try { rows = rows.concat((await admob30()).rows); } catch (e) { notes.push('AdMob: ' + e.message); }
+  let hwOk = false; try { rows = rows.concat(await huawei30()); hwOk = true; } catch (e) { notes.push('Huawei Ads: ' + e.message); }
   if (/adsense/.test(LINK.scope || '')) { try { const s = await adsense30(); if (s) rows = rows.concat(s); else notes.push('Website ads: AdSense not approved yet'); } catch (e) { notes.push('AdSense: ' + e.message); } }
   else notes.push('Website ads: ⚙️ Settings → Allow again (tick every box)');
   if (noconvNote()) notes.push('⚠️ ' + noconvNote());
@@ -868,6 +885,8 @@ async function loadMoney() {
   });
   // the website (AdSense) always has its own line, also before the first earnings
   if (/adsense/.test(LINK.scope || '') && !per['🌐 Website']) per['🌐 Website'] = { d: 0, y: 0, w: 0, m: 0, ads: 0 };
+  // Huawei Ads always has a line too
+  if (hwOk && !Object.keys(per).some(n => / \(Huawei\)$/.test(n))) per['Huawei Ads'] = { d: 0, y: 0, w: 0, m: 0, ads: 0 };
   const names = Object.keys(per).sort((a, b) => per[b].m - per[a].m);
   const tot = k => names.reduce((s, n) => s + per[n][k], 0);
   $('m-today').textContent = aed(tot('d'));

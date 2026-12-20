@@ -137,7 +137,7 @@ pre{ white-space:pre-wrap; word-break:break-word; background:#0f0d18; padding:10
     </div>
     <div class="card"><h2>🎉 Event right now</h2><div id="dash-ev">–</div></div>
     <div class="card"><h2>💰 Money</h2>
-      <p class="help">Purchases = what players paid in the game (before Google's fee). Ads = AdMob + Unity + Meta (their numbers can be a few hours late; connect them once in "Usage & Costs").</p>
+      <p class="help">Purchases = what players paid in the game (before Google's fee). Ads = AdMob + Unity + Meta + Huawei (their numbers can be a few hours late; connect them once in "Usage & Costs").</p>
       <div class="scroll"><table>
         <tr><th></th><th>Today</th><th>Last 7 days</th><th>Last 30 days</th></tr>
         <tr><td>Purchases (AED)</td><td id="e-p-d">–</td><td id="e-p-w">–</td><td id="e-p-m">–</td></tr>
@@ -145,6 +145,7 @@ pre{ white-space:pre-wrap; word-break:break-word; background:#0f0d18; padding:10
         <tr><td>AdMob earnings (AED)</td><td id="e-a-d">–</td><td id="e-a-w">–</td><td id="e-a-m">–</td></tr>
         <tr><td>Unity earnings (AED)</td><td id="e-u-d">–</td><td id="e-u-w">–</td><td id="e-u-m">–</td></tr>
         <tr><td>Meta earnings (AED)</td><td id="e-f-d">–</td><td id="e-f-w">–</td><td id="e-f-m">–</td></tr>
+        <tr><td>Huawei Ads earnings (AED)</td><td id="e-h-d">–</td><td id="e-h-w">–</td><td id="e-h-m">–</td></tr>
         <tr><th>All ads together (AED)</th><th id="e-t-d">–</th><th id="e-t-w">–</th><th id="e-t-m">–</th></tr>
         <tr><td>Ads shown (all networks)</td><td id="e-i-d">–</td><td id="e-i-w">–</td><td id="e-i-m">–</td></tr>
       </table></div>
@@ -1062,7 +1063,7 @@ let USAGE = null, CHECK = {};
 function ago(t){ if(!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
 function paintCheck(){
   const row = (name, st) => `<p style="margin:4px 0"><b>${name}:</b> ${st || '<span class="mute">not checked yet</span>'}</p>`;
-  $('u-check').innerHTML = row('Google / Firebase bill this month', CHECK.bill) + row('Google meters (database, server)', CHECK.meters) + row('AdMob earnings', CHECK.admob) + row('Unity Ads earnings', CHECK.unity) + row('Meta Audience Network earnings', CHECK.meta);
+  $('u-check').innerHTML = row('Google / Firebase bill this month', CHECK.bill) + row('Google meters (database, server)', CHECK.meters) + row('AdMob earnings', CHECK.admob) + row('Unity Ads earnings', CHECK.unity) + row('Meta Audience Network earnings', CHECK.meta) + row('Huawei Ads earnings', CHECK.huawei);
 }
 async function renderBilling(){
   $('conn-st').textContent = '';
@@ -1157,13 +1158,13 @@ $('btn-meta-save').onclick = async () => {
 
 /* ---------------- ADS EARNINGS: AdMob (with Meta + Unity when they run through AdMob) + Unity direct + Meta ---------------- */
 const ymd = d => ({ year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() });
-const NETS = ['admob', 'unity', 'meta'], NET_NAME = { admob: 'Google AdMob', unity: 'Unity Ads', meta: 'Meta Audience Network' };
+const NETS = ['admob', 'unity', 'meta', 'huawei'], NET_NAME = { admob: 'Google AdMob', unity: 'Unity Ads', meta: 'Meta Audience Network', huawei: 'Huawei Ads' };
 let ADS = null;   // { d:{admob:{aed,shown},unity:..,meta:..}, w:.., m:.. } — all money already in AED
 let ADMOB_CUR = '';   // the currency AdMob's report says it uses (header.localizationSettings.currencyCode)
 async function admobRange(fromDate, toDate){
   const j = await gapi('https://admob.googleapis.com/v1/accounts/' + ADMOB_PUBLISHER + '/mediationReport:generate', { method: 'POST', body: JSON.stringify({ reportSpec: {
     dateRange: { startDate: ymd(fromDate), endDate: ymd(toDate) }, dimensions: ['APP', 'AD_SOURCE'], metrics: ['ESTIMATED_EARNINGS', 'IMPRESSIONS'] } }) });
-  const r = { admob: { aed: 0, shown: 0 }, unity: { aed: 0, shown: 0 }, meta: { aed: 0, shown: 0 } };
+  const r = {}; NETS.forEach(n => r[n] = { aed: 0, shown: 0 });
   // the report's first part (header) says the money currency: the AdMob account currency, AED or US$ or other
   const hd = (Array.isArray(j) ? j : []).find(x => x && x.header), cur = (hd && hd.header.localizationSettings && hd.header.localizationSettings.currencyCode) || 'USD';
   ADMOB_CUR = cur;
@@ -1175,8 +1176,18 @@ async function admobRange(fromDate, toDate){
     r[net].shown += +(row.metricValues.IMPRESSIONS && row.metricValues.IMPRESSIONS.integerValue || 0); });
   return r;
 }
+// Huawei (Petal Ads): through the admin server, per day, in US$ -> changed to AED
+async function huaweiRange(){
+  const t = await auth.currentUser.getIdToken();
+  const j = await fetch('https://us-central1-glass-marble-balls.cloudfunctions.net/adsEarnings', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ app: 'gmb' }) }).then(r => r.json());
+  if(j.error || j.huawei.error) throw new Error(j.error || j.huawei.error);
+  const back = n => new Date(Date.UTC(+j.today.slice(0, 4), +j.today.slice(4, 6) - 1, +j.today.slice(6, 8)) - n * DAY).toISOString().slice(0, 10).replace(/-/g, '');
+  const r = { d: { aed: 0, shown: 0 }, w: { aed: 0, shown: 0 }, m: { aed: 0, shown: 0 } }, from = { d: j.today, w: back(6), m: back(29) };
+  j.huawei.rows.forEach(x => ['d', 'w', 'm'].forEach(k => { if(x.day >= from[k]){ r[k].aed += toAED(x.v, j.huawei.currency); r[k].shown += x.ads; } }));
+  return r;
+}
 async function ourCounts(fromMs){
-  const c = { admob: 0, unity: 0, meta: 0 };
+  const c = { admob: 0, unity: 0, meta: 0, huawei: 0 };
   try { const qs = await getDocs(query(collection(db, 'adStats'), where('day', '>=', new Date(fromMs).toISOString().slice(0, 10))));
     qs.forEach(s => { const d = s.data(); NETS.forEach(n => { c[n] += (+d[n + '_rewarded'] || 0) + (+d[n + '_banner'] || 0); }); }); } catch(e){}
   return c;
@@ -1185,19 +1196,22 @@ async function loadAdEarnings(){
   const today = new Date(), w = new Date(Date.now() - 6 * DAY), m = new Date(Date.now() - 29 * DAY);
   const utc0 = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
   await RATE_P;   // the live US$ -> AED rate first
+  const hwP = huaweiRange(); hwP.catch(() => {});
   const res = { d: {}, w: {}, m: {} }; NETS.forEach(n => ['d', 'w', 'm'].forEach(k => res[k][n] = { aed: null, shown: null }));
   const counts = { d: await ourCounts(utc0), w: await ourCounts(utc0 - 6 * DAY), m: await ourCounts(utc0 - 29 * DAY) };
   {
     try {
       const [a, b, c] = await Promise.all([admobRange(today, today), admobRange(w, today), admobRange(m, today)]);
       $('btn-admob-link').style.display = 'none';
-      [['d', a], ['w', b], ['m', c]].forEach(([k, r]) => NETS.forEach(n => { if(r[n].aed || r[n].shown || n === 'admob'){ res[k][n] = { aed: r[n].aed, shown: r[n].shown }; } }));
+      [['d', a], ['w', b], ['m', c]].forEach(([k, r]) => NETS.forEach(n => { if(n !== 'huawei' && (r[n].aed || r[n].shown || n === 'admob')){ res[k][n] = { aed: r[n].aed, shown: r[n].shown }; } }));
       CHECK.admob = '<span style="color:var(--green)">✔ AED ' + a.admob.aed.toFixed(2) + ' today · read ' + ago(Date.now()) + (ADMOB_CUR && ADMOB_CUR !== 'AED' ? ' · AdMob reports in ' + esc(ADMOB_CUR) + ', changed to AED' : ' · AdMob reports in AED') + '</span>';
     } catch(e){
       if(/NOT_LINKED|NEEDS_RELINK/.test(e.message)){ $('btn-admob-link').style.display = ''; CHECK.admob = '<span style="color:var(--yellow)">press "Allow AdMob (one time only)" above</span>'; }
       else CHECK.admob = '<span style="color:var(--yellow)">' + esc(e.message) + '</span>';
     }
   }
+  try { const h = await hwP; ['d', 'w', 'm'].forEach(k => { res[k].huawei = h[k]; }); CHECK.huawei = '<span style="color:var(--green)">✔ AED ' + h.d.aed.toFixed(2) + ' today · read ' + ago(Date.now()) + '</span>'; }
+  catch(e){ CHECK.huawei = '<span style="color:var(--yellow)">' + esc(e.message) + '</span>'; }
   if(ADM.unityKey || ADM.metaToken){
     try {
       const r = (await httpsCallable(getFunctions(app), 'adminAdStats')({})).data || {};
@@ -1212,12 +1226,12 @@ async function loadAdEarnings(){
   ['d', 'w', 'm'].forEach(k => NETS.forEach(n => { const x = res[k][n]; x.ours = counts[k][n]; if(x.shown == null || (!x.shown && x.ours)) x.shown = x.ours; }));
   ADS = res;
   const money = v => v == null ? '–' : 'AED ' + v.toFixed(2);
-  const ids = { admob: 'a', unity: 'u', meta: 'f' };
+  const ids = { admob: 'a', unity: 'u', meta: 'f', huawei: 'h' };
   ['d', 'w', 'm'].forEach(k => {
     let tot = 0, any = false, shown = 0;
     NETS.forEach(n => { const x = res[k][n]; $('e-' + ids[n] + '-' + k).textContent = money(x.aed); if(x.aed != null){ tot += x.aed; any = true; } shown += x.shown || 0; });
     $('e-t-' + k).textContent = any ? 'AED ' + tot.toFixed(2) : '–'; $('e-i-' + k).textContent = shown;
-    if(k === 'd'){ $('d-ads').textContent = any ? 'AED ' + tot.toFixed(2) : '–'; if($('u-ads')){ $('u-ads').textContent = any ? 'AED ' + tot.toFixed(2) : '–'; $('u-ads-sub').textContent = shown + ' ads shown today · AdMob ' + money(res.d.admob.aed) + ' · Unity ' + money(res.d.unity.aed) + ' · Meta ' + money(res.d.meta.aed); } }
+    if(k === 'd'){ $('d-ads').textContent = any ? 'AED ' + tot.toFixed(2) : '–'; if($('u-ads')){ $('u-ads').textContent = any ? 'AED ' + tot.toFixed(2) : '–'; $('u-ads-sub').textContent = shown + ' ads shown today · AdMob ' + money(res.d.admob.aed) + ' · Unity ' + money(res.d.unity.aed) + ' · Meta ' + money(res.d.meta.aed) + ' · Huawei ' + money(res.d.huawei.aed); } }
   });
   $('e-note').textContent = any0() ? '' : 'Press "Allow AdMob (one time only)" in Usage & Costs to see the money.';
   paintCheck();
