@@ -1,18 +1,39 @@
+  /* shown for the moment before Poppins arrives: a system font stretched to the same size, so nothing moves when it changes */
+  @font-face { font-family: 'Poppins Wait'; font-weight: 400 500; src: local('Arial'), local('Roboto'); size-adjust: 112.16%; ascent-override: 93.62%; descent-override: 31.21%; line-gap-override: 8.92%; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2022, U+2026; }
+  @font-face { font-family: 'Poppins Wait'; font-weight: 600 700; src: local('Arial Bold'), local('Roboto Bold'); size-adjust: 107%; ascent-override: 98.13%; descent-override: 32.71%; line-gap-override: 9.35%; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2022, U+2026; }
+  @font-face { font-family: 'Poppins Wait'; font-weight: 800 900; src: local('Arial Bold'), local('Roboto Black'), local('Roboto Bold'); size-adjust: 90%; ascent-override: 116.67%; descent-override: 38.89%; line-gap-override: 11.11%; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2022, U+2026; }
+  /* Poppins, own copy (SIL Open Font License, see /assets/fonts/OFL.txt) */
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url(/assets/fonts/poppins-400-devanagari.woff2) format('woff2'); unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A; }
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url(/assets/fonts/poppins-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url(/assets/fonts/poppins-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/poppins-600-devanagari.woff2) format('woff2'); unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A; }
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/poppins-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/poppins-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url(/assets/fonts/poppins-700-devanagari.woff2) format('woff2'); unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A; }
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url(/assets/fonts/poppins-700-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url(/assets/fonts/poppins-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 800; font-display: swap; src: url(/assets/fonts/poppins-800-devanagari.woff2) format('woff2'); unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A; }
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 800; font-display: swap; src: url(/assets/fonts/poppins-800-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 800; font-display: swap; src: url(/assets/fonts/poppins-800-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   * { margin:0; padding:0; box-sizing:border-box; }
   body {
-    font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+    font-family: 'Poppins', 'Poppins Wait', 'Segoe UI', Arial, sans-serif;
     background: linear-gradient(135deg, #0d0b21, #1c1740, #2b1e4f, #1a1435);
-    background-size: 300% 300%;
-    animation: gradientShift 18s ease infinite;
+    background-size: 300% 300%; background-position: 0% 50%;
+    position: relative;
     color: #f0f0f5;
     min-height: 100vh;
     overflow-x: hidden;
   }
-  @keyframes gradientShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+  /* slow colour change of the page background: a second picture of the same colours fades in and out.
+     Only the opacity moves, so the phone's graphics chip does it and the page itself can rest. */
+  body::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(135deg, var(--bg1, #0d0b21), var(--bg2, #1c1740), var(--bg3, #2b1e4f), var(--bg4, #1a1435));
+    background-size: 300% 300%; background-position: 100% 50%;
+    opacity: 0; animation: bgShift 18s ease infinite;
   }
+  @keyframes bgShift { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
   header {
     text-align:center;
     padding: 90px 20px 55px;
@@ -367,16 +388,17 @@
     font-family:inherit; font-size:1.05em; font-weight:800; color:#fff;
     background: linear-gradient(90deg, #ff4f81, #fc6262 55%, #ff9a5a);
     box-shadow: 0 6px 20px rgba(255,79,129,0.45);
-    animation: donatePulse 2.4s ease-in-out infinite;
+    position: relative; isolation: isolate;
     transition: transform 0.25s ease;
   }
+  .donate-btn::before, .donate-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; }
+  .donate-btn::before { box-shadow: 0 0 0 7px rgba(255,79,129,0.26); animation: donateRing 2.4s ease-in-out infinite; }
+  .donate-btn::after { box-shadow: 0 8px 26px rgba(255,79,129,0.35); animation: donatePulse 2.4s ease-in-out infinite; }
   .donate-btn:hover { transform: translateY(-3px) scale(1.03); }
   .donate-btn:active { transform: scale(0.97); }
   .donate-btn .d-heart { width:30px; height:30px; flex-shrink:0; animation: heartBeat 1.4s ease-in-out infinite; }
-  @keyframes donatePulse {
-    0%,100% { box-shadow: 0 6px 20px rgba(255,79,129,0.45), 0 0 0 0 rgba(255,79,129,0.5); }
-    50% { box-shadow: 0 8px 26px rgba(255,79,129,0.6), 0 0 0 12px rgba(255,79,129,0); }
-  }
+  @keyframes donatePulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+  @keyframes donateRing { 0%, 50%, 100% { opacity: 0; } 25%, 75% { opacity: 1; } }
   @keyframes heartBeat {
     0%,100% { transform: scale(1); } 15% { transform: scale(1.22); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } 60% { transform: scale(1); }
   }
@@ -708,7 +730,7 @@
   }
 
   /* ===== v5: day theme drives the whole page ===== */
-  body[data-theme] { background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3), var(--bg4)); background-size: 300% 300%; }
+  body[data-theme] { background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3), var(--bg4)); background-size: 300% 300%; background-position: 0% 50%; }
   body[data-theme] .top-bar { background: var(--bar-bg); }
   body[data-theme] .top-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--stripe); }
   body[data-theme] header h1, body[data-theme] .page-header h1 { background: linear-gradient(90deg, var(--ac1) 35%, var(--ac2) 50%, var(--ac3) 65%); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -896,3 +918,16 @@
   .bf-state { color: #5fe3a1; font-weight: 600; font-size: 0.9em; }
   .bf-copy { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; }
   @media (max-width: 420px) { .bf-stats .tstat { padding: 10px 4px; } }
+
+  /* ===== room kept for live data, so the page does not jump when it arrives ===== */
+  #fxRate { min-height: 21px; } #fxMeta { min-height: 19px; } .rz-fx { min-height: 560px; }
+  .rz-au { min-height: 199px; } .rz-ag { min-height: 119px; } #auMeta, #crMeta { min-height: 39px; }
+  #stChips { min-height: 80px; } #stBig { min-height: 503px; } #stMeta { min-height: 39px; } #stList { min-height: 1138px; }
+  #crBig { min-height: 466px; } .rz-cr { min-height: 1258px; }
+  #wxOut { min-height: 872px; }
+  #clTitle { min-height: 27px; } #clSub { display: block; min-height: 17px; } #clGrid { min-height: 479px; } #clDay { min-height: 158px; } #clEvents { min-height: 120px; }
+  @media (max-width: 700px) { #clGrid { min-height: calc(75vw - 31px); } #wxOut { min-height: 985px; } }
+  @media (max-width: 520px) { #fxMeta { min-height: 39px; } #stBig { min-height: 593px; } #crBig { min-height: 545px; } .rz-cr { min-height: 1300px; } #wxOut { min-height: 1076px; } #clSub { min-height: 42px; } #clDay { min-height: 177px; } }
+  @media (max-width: 420px) { #clGrid { min-height: calc(75vw - 22px); } #clDay { min-height: 216px; } #stMeta, #crMeta { min-height: 58px; } }
+  @media (max-width: 375px) { #auMeta { min-height: 58px; } .rz-ag { min-height: 140px; } #stChips { min-height: 124px; } #clSub { min-height: 67px; } #wxOut { min-height: 1160px; } }
+  .rz0 { min-height: 0 !important; }

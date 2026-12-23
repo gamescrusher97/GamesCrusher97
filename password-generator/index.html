@@ -5,8 +5,11 @@
 <base href="/">
 <script>window.__TP = "password"; window.__TPATH = "/password-generator/";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=4344dafb">
+<link rel="preload" href="/assets/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/poppins-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* today's festival list, asked for early so the colours of the day are ready with the page */
+(function(){try{var q=/[?&]date=\d{4}-(\d{2})-\d{2}/.exec(location.search),m=q?q[1]:('0'+(new Date().getMonth()+1)).slice(-2);window.__dayM=m;window.__dayP=fetch('/assets/days/'+m+'.json').then(function(r){if(!r.ok)throw 0;return r.json();});window.__dayP.catch(function(){});}catch(e){}})();</script>
 <title>Strong Password Generator - Random Secure Passwords Free | Games Crusher 97</title>
 <meta name="description" content="Free strong password generator: make random, secure passwords with letters, numbers and symbols, 6 to 64 characters. Made on your device, never saved.">
 <link rel="canonical" href="https://gamescrusher97.com/password-generator/">
@@ -26,7 +29,6 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Password Generator", "url": "https://gamescrusher97.com/password-generator/", "description": "Free strong password generator: make random, secure passwords with letters, numbers and symbols, 6 to 64 characters. Made on your device, never saved.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Games Crusher 97", "url": "https://gamescrusher97.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Games Crusher 97", "item": "https://gamescrusher97.com/"}, {"@type": "ListItem", "position": 2, "name": "Password Generator", "item": "https://gamescrusher97.com/password-generator/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Are the passwords saved or sent anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. They are made in your browser and never leave your device. The tool does not store them, so save yours before leaving the page."}}, {"@type": "Question", "name": "How long should my password be?", "acceptedAnswer": {"@type": "Answer", "text": "For email and banking, use at least 14 to 16 characters. Longer is better if the website allows it."}}, {"@type": "Question", "name": "Are these passwords really random?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. They use your browser's secure random number generator (crypto.getRandomValues), and the characters are shuffled so no position is predictable."}}, {"@type": "Question", "name": "What does No look-alikes do?", "acceptedAnswer": {"@type": "Answer", "text": "It removes similar-looking characters such as 0, O, o, 1, l, I and |, so the password is easier to read and type."}}, {"@type": "Question", "name": "A website rejected my password. What should I do?", "acceptedAnswer": {"@type": "Answer", "text": "Lower the length to the site's maximum, or untick Symbols and make the password a little longer."}}, {"@type": "Question", "name": "How do I remember such a random password?", "acceptedAnswer": {"@type": "Answer", "text": "You do not need to. Save it in a password manager or your browser's password saver, and memorise only one strong main password."}}]}]}</script>
 <meta name="google-adsense-account" content="ca-pub-1732207620591859">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1732207620591859" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/assets/site.css">
 <style id="sp-style">
 .sp-box{text-align:center}
 .sp-g{width:100%;max-width:380px;display:block;margin:0 auto}
@@ -74,7 +76,7 @@
 .cx-big{font-size:clamp(2.6em,7.4vw,5.6em);line-height:.98;font-weight:900;letter-spacing:-2px;color:#fff;margin:0 0 18px;max-width:none!important;text-transform:uppercase;text-shadow:0 10px 40px rgba(0,0,0,.45)}
 .cx-big .ln{display:block;opacity:0;transform:translateY(40px);animation:cxUp .9s cubic-bezier(.2,.8,.2,1) forwards}
 .cx-big .ln:nth-child(2){animation-delay:.15s}.cx-big .ln:nth-child(3){animation-delay:.3s}
-.cx-big em{font-style:normal;background:linear-gradient(90deg,var(--ac1,#ffd86f),var(--ac2,#fc6262),var(--ac1,#ffd86f));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cxShine 4s linear infinite}
+.cx-big em{font-style:normal;background:linear-gradient(90deg,var(--ac1,#ffd86f),var(--ac2,#fc6262),var(--ac1,#ffd86f));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cxShine 4s linear 2}
 @keyframes cxShine{to{background-position:200% 0}}
 @keyframes cxUp{to{opacity:1;transform:none}}
 .cx-sub{font-size:1.15em!important;color:#d6d3ea!important;margin:0 0 26px!important;max-width:520px!important;opacity:0;animation:cxUp .9s .45s forwards}
@@ -153,8 +155,11 @@
 .cx-hero.alt .cx-photo{opacity:0}
 .cx-shade{z-index:0}
 .cx-show{position:relative;height:560px;perspective:1400px}
-.cx-set{position:absolute;inset:0;opacity:0;transform:translateY(40px) scale(.94);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.cx-set.on{opacity:1;transform:none;pointer-events:auto}
+.cx-set{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateY(40px) scale(.94);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s .7s;pointer-events:none}
+.cx-set.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition-delay:0s}
+/* speed: slides that are not on screen rest, and the whole hero rests when it is scrolled away */
+.cx-set:not(.on) .cx-phone,.cx-away *,.cx-away .cx-chip::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.cx-hero .cx-set:not(.on),.cx-hero .cx-scene:not(.on){opacity:0!important}.cx-hero .ln{transform:none!important}}
 @media (min-width:901px){.cx-set.home{display:none}}
 .cx-set .cx-phone{width:200px}
 .cx-set.two .p1{--t:translate(-98%,-50%) rotateY(18deg) rotateZ(-4deg) scale(.94)}
@@ -182,9 +187,9 @@
 .cx-chip i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:1em;overflow:hidden}
 .cx-chip i img{width:100%;height:100%;object-fit:cover}
 .cx-chip.on{background:linear-gradient(90deg,var(--ac1,#ffd86f),var(--ac2,#fc6262));color:#1a1a2e;border-color:transparent}
-.cx-chip.on::after{content:"";position:absolute;left:0;bottom:0;height:3px;background:rgba(26,26,46,.5);animation:cxBar 5s linear forwards}
+.cx-chip.on::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:rgba(26,26,46,.5);transform-origin:0 50%;animation:cxBar 5s linear forwards}
 .cx-hero.hold .cx-chip.on::after{display:none}
-@keyframes cxBar{from{width:0}to{width:100%}}
+@keyframes cxBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (max-width:900px){
   .cx-wrap{display:block!important}
   .cx-show{height:400px;margin-top:18px}
@@ -330,7 +335,7 @@
     <h2>Applications</h2>
     <div class="games-grid">
       <div class="game-card">
-        <img src="img/m3-player.webp" alt="M3 Player" class="app-logo-img" />
+        <img loading="lazy" src="img/m3-player.webp" alt="M3 Player" class="app-logo-img" />
         <h3>M3 Player</h3>
         <p style="margin-bottom:10px;">Your all-in-one music player for Android. Version 2.0.</p>
         <div class="shots" data-shots="m3"></div>
@@ -347,7 +352,7 @@
         <a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.sahilsheemar.m3player" target="_blank" rel="noopener">Download on Google Play</a>
       </div>
       <div class="game-card coming-soon-card">
-        <img src="img/loviko.webp" alt="Loviko" class="app-logo-img" />
+        <img loading="lazy" src="img/loviko.webp" alt="Loviko" class="app-logo-img" />
         <h3>Loviko</h3>
         <p style="margin-bottom:10px;">Coming Soon on Google Play ❤️<br>Meet real, verified people near you. Swipe, match, chat and call, all without sharing your phone number.</p>
         <div class="shots" data-shots="lv"></div>
@@ -368,7 +373,7 @@
     <h2>Games</h2>
     <div class="games-grid">
       <div class="game-card">
-        <img src="img/glass-marble-balls.webp" alt="Glass Marble Balls" class="app-logo-img" />
+        <img loading="lazy" src="img/glass-marble-balls.webp" alt="Glass Marble Balls" class="app-logo-img" />
         <h3>Glass Marble Balls</h3>
         <p style="margin-bottom:10px;">A casual marble game with social and cloud features, now available on Android.</p>
         <div class="shots" data-shots="gmb"></div>
@@ -379,7 +384,7 @@
           <li>Achievements and a Global Leaderboard</li>
           <li>Sign in with Google to save your progress online</li>
           <li>Optional Monthly Pass: no ads and more rewards</li>
-          <li>English, हिन्दी, العربية, اردو, ਪੰਜਾਬੀ</li>
+          <li>English, <span lang="hi" style="font-family:'Nirmala UI','Noto Sans Devanagari','Kohinoor Devanagari',sans-serif">हिन्दी</span>, العربية, اردو, ਪੰਜਾਬੀ</li>
         </ul>
         <a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.sahilsheemar.glassmarbleballs" target="_blank" rel="noopener">Download on Google Play</a>
       </div>
@@ -428,7 +433,7 @@
   <section>
     <div class="games-grid">
       <div class="game-card">
-        <img src="img/glass-marble-balls.webp" alt="Glass Marble Balls" class="app-logo-img" />
+        <img loading="lazy" src="img/glass-marble-balls.webp" alt="Glass Marble Balls" class="app-logo-img" />
         <h3>Glass Marble Balls</h3>
         <p style="margin-bottom:10px;">A casual marble game with social and cloud features, now available on Android.</p>
         <div class="shots" data-shots="gmb"></div>
@@ -439,7 +444,7 @@
           <li>Achievements and a Global Leaderboard</li>
           <li>Sign in with Google to save your progress online</li>
           <li>Optional Monthly Pass: no ads and more rewards</li>
-          <li>English, हिन्दी, العربية, اردو, ਪੰਜਾਬੀ</li>
+          <li>English, <span lang="hi" style="font-family:'Nirmala UI','Noto Sans Devanagari','Kohinoor Devanagari',sans-serif">हिन्दी</span>, العربية, اردو, ਪੰਜਾਬੀ</li>
         </ul>
         <a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.sahilsheemar.glassmarbleballs" target="_blank" rel="noopener">Download on Google Play</a>
       </div>
@@ -456,7 +461,7 @@
   <section>
     <div class="games-grid">
       <div class="game-card">
-        <img src="img/m3-player.webp" alt="M3 Player" class="app-logo-img" />
+        <img loading="lazy" src="img/m3-player.webp" alt="M3 Player" class="app-logo-img" />
         <h3>M3 Player</h3>
         <p style="margin-bottom:10px;">Your all-in-one music player for Android. Version 2.0.</p>
         <div class="shots" data-shots="m3"></div>
@@ -473,7 +478,7 @@
         <a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.sahilsheemar.m3player" target="_blank" rel="noopener">Download on Google Play</a>
       </div>
       <div class="game-card coming-soon-card">
-        <img src="img/loviko.webp" alt="Loviko" class="app-logo-img" />
+        <img loading="lazy" src="img/loviko.webp" alt="Loviko" class="app-logo-img" />
         <h3>Loviko</h3>
         <p style="margin-bottom:10px;">Coming Soon on Google Play ❤️<br>Meet real, verified people near you. Swipe, match, chat and call, all without sharing your phone number.</p>
         <div class="shots" data-shots="lv"></div>
@@ -869,7 +874,7 @@
       </div>
       <div class="tbox">
         <h3 id="fxPopTitle">In popular currencies</h3>
-        <table class="ttable"><tbody id="fxPop"></tbody></table>
+        <div class="rz-fx"><table class="ttable"><tbody id="fxPop"></tbody></table></div>
       </div>
       <p class="tool-note">Market (mid) rates for information only. Banks and exchange houses add their own margin, so their rate can be a little different.</p>
     </div>
@@ -887,11 +892,11 @@
       </div>
       <div class="tbox">
         <h3>&#129351; Gold</h3>
-        <table class="ttable"><thead><tr><th>Purity</th><th class="n" id="auHead1">Price</th></tr></thead><tbody id="auGold"></tbody></table>
+        <div class="rz-au"><table class="ttable"><thead><tr><th>Purity</th><th class="n" id="auHead1">Price</th></tr></thead><tbody id="auGold"></tbody></table></div>
       </div>
       <div class="tbox">
         <h3>&#129352; Silver</h3>
-        <table class="ttable"><thead><tr><th>Purity</th><th class="n" id="auHead2">Price</th></tr></thead><tbody id="auSilver"></tbody></table>
+        <div class="rz-ag"><table class="ttable"><thead><tr><th>Purity</th><th class="n" id="auHead2">Price</th></tr></thead><tbody id="auSilver"></tbody></table></div>
       </div>
       <p class="tool-note">Live international spot price, updated every minute. Shop prices add making charges, taxes (GST/VAT) and the dealer&#39;s margin, so they will be higher.</p>
     </div>
@@ -944,7 +949,7 @@
       </div>
       <div class="tbox">
         <h3>&#129689; Top coins</h3>
-        <table class="ttable cr-tbl"><thead><tr><th class="cr-rk">#</th><th>Coin</th><th class="n">Price</th><th class="n">24h</th><th class="n cr-sp">7 days</th></tr></thead><tbody id="crList"></tbody></table>
+        <div class="rz-cr"><table class="ttable cr-tbl"><thead><tr><th class="cr-rk">#</th><th>Coin</th><th class="n">Price</th><th class="n">24h</th><th class="n cr-sp">7 days</th></tr></thead><tbody id="crList"></tbody></table></div>
         <div class="tmeta">Tap a coin to see its chart.</div>
       </div>
       <p class="tool-note">Live prices from CoinGecko (backup: Binance). They refresh every minute. Crypto prices move fast and are risky. For information only, not investment advice.</p>
@@ -985,7 +990,7 @@
             <option value="unit">&#128207; Unit Converter (length, weight &amp; more)</option>
           </select></label>
       </div>
-      <div class="calc-sub" data-calc="basic">
+      <div class="calc-sub on" data-calc="basic">
         <div class="tbox kc">
           <div class="kc-top"><span class="kc-mode" id="kcAngle" style="visibility:hidden">DEG</span><button type="button" class="tbtn small ghost" id="kcAdv">Advanced &#9662;</button></div>
           <div class="kc-screen"><div class="kc-expr" id="kcExpr"></div><div class="kc-res" id="kcRes">0</div></div>
@@ -1340,7 +1345,7 @@
     <div class="d-view" id="dv-india">
       <h3>Only for India</h3>
       <p class="d-lead">Scan this QR code with any UPI app.</p>
-      <img class="d-qr" alt="Paytm UPI QR code" src="img/upi-qr.jpg">
+      <img loading="lazy" class="d-qr" alt="Paytm UPI QR code" src="img/upi-qr.jpg">
       <p class="d-note">Paytm, PhonePe, Google Pay, BHIM &mdash; any UPI app works.</p>
     </div>
 
@@ -1377,7 +1382,7 @@
     <button type="button" class="d-close" onclick="closePartner()" aria-label="Close">&#10005;</button>
 
     <div class="d-view active" id="pv-terms">
-      <img class="p-logo" alt="Games Crusher 97 logo" src="img/games-crusher-97-logo.webp">
+      <img loading="lazy" class="p-logo" alt="Games Crusher 97 logo" src="img/games-crusher-97-logo.webp">
       <h3 id="partnerTitle">Become a Partner</h3>
       <p class="d-lead">Use the Games Crusher 97&trade; brand and website for your app. Please read the terms and conditions.</p>
       <ol class="p-terms">
@@ -1413,12 +1418,11 @@
 <div class="pdfv" id="pdfv"><div class="pdfv-top"><b id="pdfvT">PDF</b><button type="button" class="tbtn small" id="pdfvDl">&#11015; Download</button><button type="button" class="tbtn small ghost" onclick="pdfvClose()">&#10005; Close</button></div><div class="pdfv-body" id="pdfvB"></div></div>
 <div class="lightbox" id="lightbox" onclick="closeLightbox()"><button type="button" class="lb-x" aria-label="Close">&#10005;</button><img id="lightboxImg" alt=""></div>
 
-<script src="/assets/site.js"></script>
+<script src="/assets/site.js?v=0f5be942"></script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, push, runTransaction, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // Web API key of the gamescrusher97-website project (Firebase console > Project settings > General). Needed for ratings.
 const API_KEY = "AIzaSyCB4u7dSVFUEl-T43lkLWY8x1s9n0bI9VE";
@@ -1455,7 +1459,7 @@ if (!uid) { uid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : S
 })();
 // anonymous login: each visitor can only change their own rating
 let authP = null;
-const rater = () => { if (!API_KEY) return Promise.resolve(uid); if (!authP) authP = signInAnonymously(getAuth(app)).then(c => c.user.uid).catch(e => { authP = null; throw e; }); return authP; };
+const rater = () => { if (!API_KEY) return Promise.resolve(uid); if (!authP) authP = import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js").then(m => m.signInAnonymously(m.getAuth(app))).then(c => c.user.uid).catch(e => { authP = null; throw e; }); return authP; };
 const mask = e => { e = e.trim(); return e.length < 3 ? "*" : e[0] + "*".repeat(Math.min(e.length - 2, 12)) + e[e.length - 1]; };
 
 document.querySelectorAll("#view-home .game-card, #view-apps .game-card, #view-games .game-card, #view-tools .game-card").forEach(c => {
@@ -1522,11 +1526,12 @@ async function loadStats(id, hasPlay) {
 }
 async function rate(id, v) {
   const m = $("#dRateMsg");
+  paintStars(v); m.textContent = "Saving your rating...";
   try {
     await set(ref(db, "ratings/" + id + "/" + (await rater())), v);
-    store.set("gc97r_" + id, v); paintStars(v); m.textContent = "Thanks for rating!";
+    store.set("gc97r_" + id, v); m.textContent = "Thanks for rating!";
     loadStats(id, !!document.querySelector("#detail-root .btn-play"));
-  } catch (e) { m.textContent = "Could not save your rating. Please try again."; }
+  } catch (e) { if (m.isConnected) paintStars(+store.get("gc97r_" + id) || 0); m.textContent = "Could not save your rating. Please try again."; }
 }
 async function loadComments(id) {
   const box = $("#cList");
@@ -1856,7 +1861,7 @@ fix(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m
 </script>
 <script id="cx-scenes">
 (function(){
-  var S=[{"k": "home", "name": "Overview", "icon": "&#10024;", "shots": ["m3-1", "gmb-1", "lv-1"], "tag": "", "act": ""}, {"rk": "m3-player", "k": "m3", "name": "M3 Player", "icon": "<img src=\"img/m3-player.webp\" alt=\"\">", "shots": ["m3-1", "m3-2", "m3-3"], "tag": "Music player for Android", "act": "play:com.sahilsheemar.m3player"}, {"rk": "glass-marble-balls", "k": "gmb", "name": "Glass Marble Balls", "icon": "<img src=\"img/glass-marble-balls.webp\" alt=\"\">", "shots": ["gmb-1", "gmb-2", "gmb-3"], "tag": "Casual marble game", "act": "play:com.sahilsheemar.glassmarbleballs"}, {"k": "lv", "name": "Loviko", "icon": "<img src=\"img/loviko.webp\" alt=\"\">", "shots": ["lv-1", "lv-2", "lv-3"], "tag": "Coming soon", "act": "soon", "note": "Screens are AI-generated illustrations"}, {"rk": "internet-speed-test", "k": "speed", "name": "Speed Test", "icon": "&#9889;", "shots": ["t_speed-1", "t_speed-2"], "tag": "Download, upload &amp; ping", "act": "tool:speed"}, {"rk": "weather-air-quality", "k": "weather", "name": "Weather", "icon": "&#9925;", "shots": ["t_weather-1", "t_weather-2"], "tag": "Weather &amp; air quality", "act": "tool:weather"}, {"rk": "currency-converter", "k": "currency", "name": "Currency", "icon": "&#128177;", "shots": ["t_currency-1", "t_currency-2"], "tag": "160+ currencies", "act": "tool:currency"}, {"rk": "gold-silver-price", "k": "gold", "name": "Gold &amp; Silver", "icon": "&#129351;", "shots": ["t_gold-1", "t_gold-2"], "tag": "Live gold price", "act": "tool:gold"}, {"rk": "crypto-prices", "k": "crypto", "name": "Crypto", "icon": "&#8383;", "shots": ["t_crypto-1", "t_crypto-2", "t_crypto-3"], "tag": "Live crypto prices", "act": "tool:crypto"}, {"rk": "stock-market", "k": "stocks", "name": "Stocks", "icon": "&#128200;", "shots": ["t_stocks-1", "t_stocks-2"], "tag": "Stock market", "act": "tool:stocks"}, {"rk": "calculator", "k": "calc", "name": "Calculator", "icon": "&#129518;", "shots": ["t_calc-1", "t_calc-2", "t_calc-3"], "tag": "Smart calculator", "act": "tool:calc"}, {"rk": "world-calendar", "k": "calendar", "name": "World Calendar", "icon": "&#128197;", "shots": ["t_calendar-1", "t_calendar-2"], "tag": "Holidays worldwide", "act": "tool:calendar"}, {"rk": "qr-code-scanner-generator", "k": "qr", "name": "QR Code", "icon": "&#128307;", "shots": ["t_qr-1", "t_qr-2"], "tag": "Scan &amp; create QR", "act": "tool:qr"}, {"rk": "password-generator", "k": "password", "name": "Password", "icon": "&#128273;", "shots": ["t_password-1", "t_password-2"], "tag": "Strong passwords", "act": "tool:password"}, {"rk": "image-compressor-resizer", "k": "image", "name": "Image Resizer", "icon": "&#128444;", "shots": ["t_image-1", "t_image-2"], "tag": "Compress &amp; resize", "act": "tool:image"}, {"rk": "word-counter", "k": "words", "name": "Word Counter", "icon": "&#128221;", "shots": ["t_words-1", "t_words-2"], "tag": "Count words fast", "act": "tool:words"}, {"rk": "bugs-finder", "k": "bugs", "name": "Bugs Finder", "icon": "&#128030;", "shots": ["t_bugs-1", "t_bugs-2"], "tag": "Check your Android app", "act": "tool:bugs"}];
+  var S=[{"k": "home", "name": "Overview", "icon": "&#10024;", "shots": ["m3-1", "gmb-1", "lv-1"], "tag": "", "act": ""}, {"rk": "m3-player", "k": "m3", "name": "M3 Player", "icon": "<img loading=\"lazy\" src=\"img/m3-player.webp\" alt=\"\">", "shots": ["m3-1", "m3-2", "m3-3"], "tag": "Music player for Android", "act": "play:com.sahilsheemar.m3player"}, {"rk": "glass-marble-balls", "k": "gmb", "name": "Glass Marble Balls", "icon": "<img loading=\"lazy\" src=\"img/glass-marble-balls.webp\" alt=\"\">", "shots": ["gmb-1", "gmb-2", "gmb-3"], "tag": "Casual marble game", "act": "play:com.sahilsheemar.glassmarbleballs"}, {"k": "lv", "name": "Loviko", "icon": "<img loading=\"lazy\" src=\"img/loviko.webp\" alt=\"\">", "shots": ["lv-1", "lv-2", "lv-3"], "tag": "Coming soon", "act": "soon", "note": "Screens are AI-generated illustrations"}, {"rk": "internet-speed-test", "k": "speed", "name": "Speed Test", "icon": "&#9889;", "shots": ["t_speed-1", "t_speed-2"], "tag": "Download, upload &amp; ping", "act": "tool:speed"}, {"rk": "weather-air-quality", "k": "weather", "name": "Weather", "icon": "&#9925;", "shots": ["t_weather-1", "t_weather-2"], "tag": "Weather &amp; air quality", "act": "tool:weather"}, {"rk": "currency-converter", "k": "currency", "name": "Currency", "icon": "&#128177;", "shots": ["t_currency-1", "t_currency-2"], "tag": "160+ currencies", "act": "tool:currency"}, {"rk": "gold-silver-price", "k": "gold", "name": "Gold &amp; Silver", "icon": "&#129351;", "shots": ["t_gold-1", "t_gold-2"], "tag": "Live gold price", "act": "tool:gold"}, {"rk": "crypto-prices", "k": "crypto", "name": "Crypto", "icon": "&#8383;", "shots": ["t_crypto-1", "t_crypto-2", "t_crypto-3"], "tag": "Live crypto prices", "act": "tool:crypto"}, {"rk": "stock-market", "k": "stocks", "name": "Stocks", "icon": "&#128200;", "shots": ["t_stocks-1", "t_stocks-2"], "tag": "Stock market", "act": "tool:stocks"}, {"rk": "calculator", "k": "calc", "name": "Calculator", "icon": "&#129518;", "shots": ["t_calc-1", "t_calc-2", "t_calc-3"], "tag": "Smart calculator", "act": "tool:calc"}, {"rk": "world-calendar", "k": "calendar", "name": "World Calendar", "icon": "&#128197;", "shots": ["t_calendar-1", "t_calendar-2"], "tag": "Holidays worldwide", "act": "tool:calendar"}, {"rk": "qr-code-scanner-generator", "k": "qr", "name": "QR Code", "icon": "&#128307;", "shots": ["t_qr-1", "t_qr-2"], "tag": "Scan &amp; create QR", "act": "tool:qr"}, {"rk": "password-generator", "k": "password", "name": "Password", "icon": "&#128273;", "shots": ["t_password-1", "t_password-2"], "tag": "Strong passwords", "act": "tool:password"}, {"rk": "image-compressor-resizer", "k": "image", "name": "Image Resizer", "icon": "&#128444;", "shots": ["t_image-1", "t_image-2"], "tag": "Compress &amp; resize", "act": "tool:image"}, {"rk": "word-counter", "k": "words", "name": "Word Counter", "icon": "&#128221;", "shots": ["t_words-1", "t_words-2"], "tag": "Count words fast", "act": "tool:words"}, {"rk": "bugs-finder", "k": "bugs", "name": "Bugs Finder", "icon": "&#128030;", "shots": ["t_bugs-1", "t_bugs-2"], "tag": "Check your Android app", "act": "tool:bugs"}];
   var hero=document.querySelector('.cx-hero'), sc=document.getElementById('cxScenes'), show=document.getElementById('cxShow'), pick=document.getElementById('cxPick');
   if(!hero||!sc||!show||!pick) return;
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -1867,7 +1872,7 @@ fix(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m
     var st=document.createElement('div'); st.className='cx-set'+(s.shots.length==2?' two':'')+(s.k==='home'?' home':'');
     var cls=s.shots.length==2?['p1','p3']:['p1','p2','p3'];
     var h='';
-    s.shots.forEach(function(x,j){ h+='<div class="cx-phone '+cls[j]+'"><img data-src="img/shots/'+x+'.jpg" alt="'+s.name.replace(/&amp;/g,'&')+' screenshot"></div>'; });
+    s.shots.forEach(function(x,j){ h+='<div class="cx-phone '+cls[j]+'"><img data-src="img/shots/'+x+'.webp" alt="'+s.name.replace(/&amp;/g,'&')+' screenshot"></div>'; });
     if(s.k!=='home'){
       var btn='';
       if(s.act.indexOf('play:')==0) btn='<a class="cx-go" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id='+s.act.slice(5)+'">Download</a>';
@@ -1897,8 +1902,9 @@ fix(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m
   pick.addEventListener('dragstart',function(e){ e.preventDefault(); });
   show.addEventListener('click',function(e){ var t=e.target.closest('[data-tool]'); if(t&&window.openTool){ openTool(t.getAttribute('data-tool')); } });
   function load(i){ if(i<0||loaded[i]) return; loaded[i]=1; var s=S[i];
-    sets[i].querySelectorAll('img[data-src]').forEach(function(im){ im.src=im.getAttribute('data-src'); });
-    if(s.shots.length&&s.k!=='home') bgs[i].style.backgroundImage='url(img/shots/'+s.shots[0]+'.jpg)'; }
+    sets[i].querySelectorAll('img[data-src]').forEach(function(im){ im.onerror=function(){ im.onerror=null; im.src=im.src.replace(/\.webp$/,'.jpg'); }; im.src=im.getAttribute('data-src'); });
+    if(s.shots.length&&s.k!=='home') bgs[i].style.backgroundImage='url(img/shots/'+s.shots[0]+'.webp)'; }
+  function home0(){ var v=document.getElementById('view-home'); return !v||v.classList.contains('active'); }
   function user(){ lastUser=Date.now(); hero.classList.add('hold'); }
   function go(i,noScroll){ if(i===cur) return; load(i); load((i+1)%S.length);
     if(cur>=0){ bgs[cur].classList.remove('on'); sets[cur].classList.remove('on'); chips[cur].classList.remove('on'); chips[cur].setAttribute('aria-selected','false'); }
@@ -1917,14 +1923,16 @@ fix(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m
     document.querySelectorAll('#view-home .game-card h3').forEach(function(h){ var k=h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''), r=R[k];
       if(!r) return; var d2=document.createElement('div'); d2.className='cx-stars cx-card-stars'; d2.innerHTML=starsHtml(r.a,r.n); h.insertAdjacentElement('afterend',d2); });
   }).catch(function(){});
-  go(0);
+  var visible=true, autoN=0;
+  if(home0()) go(0);   // on a tool page the home view is hidden: its pictures load only when the visitor opens it
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ visible=es[es.length-1].isIntersecting; hero.classList.toggle('cx-away',!visible); if(visible&&cur<0) go(0); }).observe(hero); }
+  else if(cur<0) go(0);
   if(reduce) return;
-  var visible=true;
-  if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ visible=es[0].isIntersecting; }).observe(hero); }
   setInterval(function(){
-    if(document.hidden||!visible) return;
+    if(document.hidden||!visible||cur<0) return;
     if(Date.now()-lastUser<12000) return;
     hero.classList.remove('hold'); go((cur+1)%S.length);
+    if(++autoN%5===0){ var em=hero.querySelector('.cx-big em'); if(em){ em.style.animation='none'; void em.offsetWidth; em.style.animation='cxShine 4s linear 1'; } }
   },5000);
 })();
 </script>
