@@ -1918,6 +1918,7 @@ function wxAir(j) {
 }
 function wxDir(d) { return d == null ? '' : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8]; }
 function wxDraw(w, air) {
+  rzOff(tEl('wxOut'));
   var p = WX.place, n = w.now, ic = wmo(n.code, n.night), an = air && air.now;
   var r1 = function(x) { return x == null || !isFinite(x) ? '-' : Math.round(x); };
   var r1d = function(x) { return x == null || !isFinite(x) ? '-' : nf(x, 1); };
@@ -1999,6 +2000,7 @@ function clEvents(cc, d) {
 function clDraw(again) {
   var cal = tEl('clCal').value, cc = tEl('clCty').value, a = CL.anchor, today = clToday();
   if (!CLD[cc] && again !== true) clFile(cc).then(function() { if (tEl('clCty').value === cc) clDraw(true); });
+  if (CLD[cc] || clBad[cc]) ['clGrid', 'clDay', 'clEvents'].forEach(function(i) { rzOff(tEl(i)); });
   var none = CLD[cc] ? '' : clBad[cc] ? 'Could not load the festival list. Please check your internet and try again.' : 'Loading festivals…';
   var s = a, guard = 0; while (clDay(cal, s) !== 1 && guard++ < 40) s = clAdd(s, -1);
   var e = a; guard = 0; while (clDay(cal, clAdd(e, 1)) !== 1 && guard++ < 40) e = clAdd(e, 1);
