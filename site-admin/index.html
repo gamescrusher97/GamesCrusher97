@@ -361,7 +361,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
 import { getFirestore, doc, getDoc, setDoc, collection, query as fq, where, getDocs, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { getDatabase, ref, get, set, remove, query, limitToLast } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getDatabase, ref, get, set, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 const ADMIN_EMAIL = 'gamescrusher97@gmail.com';
 const ADMOB_PUBLISHER = 'pub-1732207620591859';
@@ -378,10 +378,28 @@ const SITE_APPS = [
 ];
 // every app / game / tool on the website is found by itself (from clicks, ratings and comments)
 async function siteApps() {
-  const keys = new Set(SITE_APPS.map(a => a.slug));
-  for (const root of ['clicks', 'ratings', 'comments']) { try { const s = await get(ref(rtdb, root)); if (s.exists()) Object.keys(s.val()).forEach(k => keys.add(k)); } catch (e) {} }
+  const R = await siteRoots(), keys = new Set(SITE_APPS.map(a => a.slug));
+  for (const root of ['clicks', 'ratings', 'comments']) Object.keys(R[root]).forEach(k => keys.add(k));
   const nice = k => (SITE_APPS.find(a => a.slug === k) || {}).name || k.split('-').map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
   return Array.from(keys).map(slug => ({ slug, name: nice(slug) }));
+}
+// clicks, ratings and comments are read ONCE and shared by the tables, the ratings and the comments (2026-12-23).
+// Refresh reads them again; a reply or a delete only changes this copy, so nothing is downloaded twice.
+let ROOTS = null, MAILS = null;
+function siteRoots(maxAge = Infinity) {
+  if (ROOTS && Date.now() - ROOTS.at < maxAge) return ROOTS.p;
+  const me = ROOTS = { at: Date.now() };
+  me.p = Promise.all(['clicks', 'ratings', 'comments'].map(k => get(ref(rtdb, k)).then(s => s.exists() ? s.val() : {}).catch(() => { me.bad = true; return {}; })))
+    .then(([clicks, ratings, comments]) => { if (me.bad && ROOTS === me) ROOTS = null; return { clicks, ratings, comments }; });
+  return me.p;
+}
+// the visitors' e-mail addresses (admin only)
+function siteMails(maxAge = Infinity) {
+  if (!isSiteAdmin()) return Promise.resolve({});
+  if (MAILS && Date.now() - MAILS.at < maxAge) return MAILS.p;
+  const me = MAILS = { at: Date.now() };
+  me.p = get(ref(rtdb, 'private/emails')).then(s => s.exists() ? s.val() : {}).catch(() => { if (MAILS === me) MAILS = null; return {}; });
+  return me.p;
 }
 let PKG_NAME = { 'com.sahilsheemar.glassmarbleballs': 'Glass Marble Balls', 'com.sahilsheemar.m3player': 'M3 Player' };
 
@@ -414,7 +432,8 @@ let SET = {}, LINK = null;
 /* ---------- login + tabs ---------- */
 $('btn-in').onclick = async () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ login_hint: ADMIN_EMAIL }); try { await signInWithPopup(auth, p); } catch (e) { $('login-msg').textContent = e.message; } };
 $('btn-out').onclick = () => signOut(auth);
-$('btn-refresh').onclick = () => loadAll();
+let FORCE = false;   // the Refresh button also asks the stores again (otherwise the server keeps their numbers for 6 hours)
+$('btn-refresh').onclick = () => { FORCE = true; loadAll(); };
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
@@ -705,26 +724,25 @@ async function loadVisits() {
 let RT_ALL = false;
 $('r-more').onclick = () => { RT_ALL = true; drawRatings(); };
 let RATINGS = [];
-async function loadSite() {
-  const rows = [];
+async function loadSite(maxAge = 5000) {
+  const R = await siteRoots(maxAge), rows = [];
   RATINGS = [];
   let tC = 0, tR = 0, tS = 0, tK = 0;
   for (const a of await siteApps()) {
-    // whole comments/<slug> node, so the counts are the real totals
-    const [c, r, m] = await Promise.all([get(ref(rtdb, 'clicks/' + a.slug)), get(ref(rtdb, 'ratings/' + a.slug)), get(ref(rtdb, 'comments/' + a.slug))].map(p => p.catch(() => null)));
-    const rv = r && r.exists() ? Object.entries(r.val()).filter(([, v]) => typeof v === 'number') : [];
+    const clicks = +R.clicks[a.slug] || 0;
+    const rv = Object.entries(R.ratings[a.slug] || {}).filter(([, v]) => typeof v === 'number');
     rv.forEach(([uid, v]) => RATINGS.push({ slug: a.slug, app: a.name, uid, stars: v }));
     const vals = rv.map(([, v]) => v);
-    const list = m && m.exists() ? Object.values(m.val()) : [];
-    tC += list.length; tR += vals.length; tS += vals.reduce((s, v) => s + v, 0); tK += c && c.exists() ? +c.val() || 0 : 0;
-    rows.push(`<tr><td>${esc(a.name)}</td><td class="n">${vals.length ? (vals.reduce((s, v) => s + v, 0) / vals.length).toFixed(1) + ' ★' : '–'}</td><td class="n">${vals.length}</td><td class="n">${list.length}</td><td class="n">${nf(c && c.exists() ? c.val() : 0)}</td></tr>`);
+    const list = Object.values(R.comments[a.slug] || {});
+    tC += list.length; tR += vals.length; tS += vals.reduce((s, v) => s + v, 0); tK += clicks;
+    rows.push(`<tr><td>${esc(a.name)}</td><td class="n">${vals.length ? (vals.reduce((s, v) => s + v, 0) / vals.length).toFixed(1) + ' ★' : '–'}</td><td class="n">${vals.length}</td><td class="n">${list.length}</td><td class="n">${nf(clicks)}</td></tr>`);
   }
   $('s-cm').textContent = $('o-cm').textContent = nf(tC); $('s-rt').textContent = nf(tR);
   $('s-avg').textContent = $('o-rt').textContent = tR ? (tS / tR).toFixed(1) + ' ★' : '–';
   $('o-rt-n').textContent = tR === 1 ? '1 person rated' : nf(tR) + ' people rated'; $('s-clk').textContent = $('o-clk').textContent = nf(tK);
   $('s-table').innerHTML = '<tr><th>App</th><th class="n">Average</th><th class="n">Ratings</th><th class="n">Comments</th><th class="n">Download clicks</th></tr>' + rows.join('');
   drawRatings();
-  loadComments();
+  loadComments(maxAge);
 }
 // every single rating (one per visitor and app); the admin can delete a fake one
 function drawRatings() {
@@ -735,7 +753,7 @@ function drawRatings() {
   $('r-more').style.display = L.length > shown.length ? '' : 'none'; $('r-more').textContent = 'Show all ratings (' + nf(L.length) + ')';
   $('s-ratings').querySelectorAll('[data-rdel]').forEach(b => b.onclick = async () => {
     const x = shown[+b.dataset.rdel]; if (!confirm('Delete this ' + x.stars + '-star rating of ' + x.app + '? It can not be brought back.')) return;
-    try { await remove(ref(rtdb, 'ratings/' + x.slug + '/' + x.uid)); toast('Rating deleted'); loadSite(); } catch (e) { toast(/permission/i.test(e.message) ? 'Not allowed yet: the new website database rules must be published first.' : e.message); }
+    try { await remove(ref(rtdb, 'ratings/' + x.slug + '/' + x.uid)); toast('Rating deleted'); const R = await siteRoots(); if (R.ratings[x.slug]) delete R.ratings[x.slug][x.uid]; loadSite(Infinity); } catch (e) { toast(/permission/i.test(e.message) ? 'Not allowed yet: the new website database rules must be published first.' : e.message); }
   });
 }
 
@@ -745,17 +763,12 @@ onAuthStateChanged(siteAuth, () => { if (auth.currentUser) { loadComments(); loa
 let CM_ALL = false;
 $('c-more').onclick = () => { CM_ALL = true; loadComments(); };
 $('btn-c-connect').onclick = async () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ login_hint: ADMIN_EMAIL }); try { await signInWithPopup(siteAuth, p); } catch (e) { toast(e.code === 'auth/operation-not-allowed' || /configuration-not-found|unauthorized-domain/.test(e.code || '') ? 'Website project: Google sign-in not set up yet' : e.message); } };
-async function loadComments() {
+async function loadComments(maxAge = Infinity) {
   const admin = isSiteAdmin();
   $('c-connect').style.display = admin ? 'none' : '';
   const all = []; let more = false;
-  for (const a of await siteApps()) {
-    const m = await get(CM_ALL ? ref(rtdb, 'comments/' + a.slug) : query(ref(rtdb, 'comments/' + a.slug), limitToLast(51))).catch(() => null);
-    if (m && m.exists() && !CM_ALL && Object.keys(m.val()).length > 50) more = true;
-    const em = admin ? await get(ref(rtdb, 'private/emails/' + a.slug)).catch(() => null) : null;
-    const emails = em && em.exists() ? em.val() : {};
-    if (m && m.exists()) Object.entries(m.val()).forEach(([id, x]) => all.push({ ...x, id, slug: a.slug, app: a.name, email: emails[id] || '' }));
-  }
+  const [apps, R, mails] = await Promise.all([siteApps(), siteRoots(), siteMails(maxAge)]);
+  for (const a of apps) Object.entries(R.comments[a.slug] || {}).forEach(([id, x]) => all.push({ ...x, id, slug: a.slug, app: a.name, email: (mails[a.slug] || {})[id] || '' }));
   all.sort((a, b) => (b.ts || 0) - (a.ts || 0));
   if (!CM_ALL && all.length > 50) { all.length = 50; more = true; }
   $('c-more').style.display = more ? '' : 'none';
@@ -766,11 +779,11 @@ async function loadComments() {
   if (!admin) return;
   box.querySelectorAll('[data-send]').forEach(b => b.onclick = async () => {
     const x = all[+b.dataset.send], t = box.querySelector(`[data-r="${b.dataset.send}"]`).value.trim(); if (!t) return;
-    try { await set(ref(rtdb, 'comments/' + x.slug + '/' + x.id + '/reply'), { text: t, ts: Date.now() }); toast('Reply posted'); loadComments(); } catch (e) { toast(e.message); }
+    try { const reply = { text: t, ts: Date.now() }; await set(ref(rtdb, 'comments/' + x.slug + '/' + x.id + '/reply'), reply); toast('Reply posted'); const c = ((await siteRoots()).comments[x.slug] || {})[x.id]; if (c) c.reply = reply; loadComments(); } catch (e) { toast(e.message); }
   });
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const x = all[+b.dataset.del]; if (!confirm('Delete this comment from ' + x.name + '?')) return;
-    try { await remove(ref(rtdb, 'comments/' + x.slug + '/' + x.id)); await remove(ref(rtdb, 'private/emails/' + x.slug + '/' + x.id)).catch(() => {}); toast('Deleted'); loadSite(); } catch (e) { toast(e.message); }
+    try { await remove(ref(rtdb, 'comments/' + x.slug + '/' + x.id)); await remove(ref(rtdb, 'private/emails/' + x.slug + '/' + x.id)).catch(() => {}); toast('Deleted'); const R = await siteRoots(); if (R.comments[x.slug]) delete R.comments[x.slug][x.id]; loadSite(Infinity); } catch (e) { toast(e.message); }
   });
 }
 
@@ -827,10 +840,16 @@ async function huawei30() {
   const h = await huaweiAds();
   return h.rows.map(x => ({ day: x.day, app: x.name + ' (Huawei)', v: conv(x.v, h.currency), ads: x.ads }));
 }
+// the AdSense account name never changes: asked once per page
+let ADS_ACC = null;
+function adsAccount() {
+  if (!ADS_ACC) { const p = ADS_ACC = gcall({ url: 'https://adsense.googleapis.com/v2/accounts' }).then(a => (a.accounts && a.accounts[0] && a.accounts[0].name) || null);
+    p.then(n => { if (!n && ADS_ACC === p) ADS_ACC = null; }, () => { if (ADS_ACC === p) ADS_ACC = null; }); }
+  return ADS_ACC;
+}
 // AdSense (website): last 30 days per day
 async function adsense30() {
-  const a = await gcall({ url: 'https://adsense.googleapis.com/v2/accounts' });
-  const acc = a.accounts && a.accounts[0] && a.accounts[0].name;
+  const acc = await adsAccount();
   if (!acc) return null;
   const f = fromDay(), t = new Date(), dr = (p, d) => `&${p}.year=${d.getFullYear()}&${p}.month=${d.getMonth() + 1}&${p}.day=${d.getDate()}`;
   const r = await gcall({ url: 'https://adsense.googleapis.com/v2/' + acc + '/reports:generate?dateRange=CUSTOM' + dr('startDate', f) + dr('endDate', t) + '&dimensions=DATE&metrics=ESTIMATED_EARNINGS&metrics=IMPRESSIONS' });
@@ -851,7 +870,7 @@ async function loadAllTime() {
   } catch (e) { $('m-all').textContent = '–'; return; }
   if (/adsense/.test(LINK.scope || '')) {
     try {
-      const a = await gcall({ url: 'https://adsense.googleapis.com/v2/accounts' }), acc = a.accounts && a.accounts[0] && a.accounts[0].name;
+      const acc = await adsAccount();
       if (acc) {
         const r = await gcall({ url: 'https://adsense.googleapis.com/v2/' + acc + '/reports:generate?dateRange=CUSTOM&startDate.year=2020&startDate.month=1&startDate.day=1&endDate.year=' + to.getFullYear() + '&endDate.month=' + (to.getMonth() + 1) + '&endDate.day=' + to.getDate() + '&metrics=ESTIMATED_EARNINGS' });
         const cur = ((r.headers || []).find(h => h.currencyCode) || {}).currencyCode || 'USD';
@@ -870,9 +889,12 @@ async function loadMoney() {
   loadAllTime();
   await rates(); Object.keys(NOCONV).forEach(k => delete NOCONV[k]);
   let rows = [], notes = [];
-  try { rows = rows.concat((await admob30()).rows); } catch (e) { notes.push('AdMob: ' + e.message); }
-  let hwOk = false; try { rows = rows.concat(await huawei30()); hwOk = true; } catch (e) { notes.push('Huawei Ads: ' + e.message); }
-  if (/adsense/.test(LINK.scope || '')) { try { const s = await adsense30(); if (s) rows = rows.concat(s); else notes.push('Website ads: AdSense not approved yet'); } catch (e) { notes.push('AdSense: ' + e.message); } }
+  // all reports at the same time; one that fails only adds its own note
+  const hasSense = /adsense/.test(LINK.scope || ''), safe = p => p.then(v => ({ v }), e => ({ e }));
+  const [gm, hw, sense] = await Promise.all([safe(admob30()), safe(huawei30()), hasSense ? safe(adsense30()) : null]);
+  if (gm.e) notes.push('AdMob: ' + gm.e.message); else rows = rows.concat(gm.v.rows);
+  const hwOk = !hw.e; if (hw.e) notes.push('Huawei Ads: ' + hw.e.message); else rows = rows.concat(hw.v);
+  if (hasSense) { if (sense.e) notes.push('AdSense: ' + sense.e.message); else if (sense.v) rows = rows.concat(sense.v); else notes.push('Website ads: AdSense not approved yet'); }
   else notes.push('Website ads: ⚙️ Settings → Allow again (tick every box)');
   if (noconvNote()) notes.push('⚠️ ' + noconvNote());
 
@@ -917,8 +939,8 @@ async function loadInstalls() {
   if (pk.some(k => !PKG_NAME[k])) { try { const a = await gcall({ url: 'https://admob.googleapis.com/v1/accounts/' + ADMOB_PUBLISHER + '/apps?pageSize=100' });
     (a.apps || []).forEach(x => { const id = x.linkedAppInfo && x.linkedAppInfo.appStoreId, nm = (x.linkedAppInfo && x.linkedAppInfo.displayName) || (x.manualAppInfo && x.manualAppInfo.displayName); if (id && nm && !PKG_NAME[id]) PKG_NAME[id] = nm; }); } catch (e) {} }
   // every store for every app (Play, Huawei, Uptodown, website clicks) — same numbers as the app admin pages
-  const tok = await auth.currentUser.getIdToken();
-  const ST = await Promise.all(pk.map(k => fetch('https://us-central1-glass-marble-balls.cloudfunctions.net/storeDownloads', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ pkg: k, name: appName(k) }) }).then(x => x.json()).catch(() => null)));
+  const tok = await auth.currentUser.getIdToken(), force = FORCE; FORCE = false;
+  const ST = await Promise.all(pk.map(k => fetch('https://us-central1-glass-marble-balls.cloudfunctions.net/storeDownloads', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ pkg: k, name: appName(k), force }) }).then(x => x.json()).catch(() => null)));
   const rows = pk.map((k, i) => { const p = r[k], st = ST[i] || {}, name = appName(k);
     const all = st.total != null ? st.total : p.totalInstalls;
     const m = p.daily.reduce((s, x) => s + x.i, 0) + ((st.huawei && st.huawei.available !== false && st.huawei.last30) || 0);

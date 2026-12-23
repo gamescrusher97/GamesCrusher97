@@ -483,7 +483,8 @@ const onSub = { 'players:passes': loadPasses, 'players:buys': () => loadPurchase
   'codes:codes': loadCodes, 'codes:msg': renderMessages, 'codes:maint': renderMessages, 'codes:log': loadLog };
 
 /* ---------------- DASHBOARD ---------------- */
-$('btn-dash-refresh').onclick = () => { const on = document.querySelector('#nav button.on'), f = on && onTab[on.dataset.tab]; (f || loadDash)(); };
+let storesForce = false;   // ↻ Refresh asks the stores again; opening the page shows the numbers of the last 6 hours
+$('btn-dash-refresh').onclick = () => { const on = document.querySelector('#nav button.on'), f = (on && onTab[on.dataset.tab]) || loadDash; storesForce = f === loadDash; f(); };
 const cnt = async q => { try { return (await getCountFromServer(q)).data().count; } catch(e){ console.log(e); return '?'; } };
 async function loadDash(){
   loadStores();
@@ -500,9 +501,11 @@ async function loadDash(){
   const cur = currentEvent();
   $('d-epass').textContent = cur ? await cnt(query(pl, where('eventPass.eventId', '==', cur.id))) : '–';
   // only suspensions that are still running (no end date, or the end is in the future)
-  try { const ss = await getDocs(query(pl, where('suspended.on', '==', true), limit(500))); let n = 0; ss.forEach(x => { const u = Number((x.data().suspended || {}).until) || 0; if(!u || u > now) n++; }); $('d-sus').textContent = n; } catch(e){ console.log(e); $('d-sus').textContent = '?'; }
+  let ss = null;
+  try { ss = await getDocs(query(pl, where('suspended.on', '==', true), limit(500))); let n = 0; ss.forEach(x => { const u = Number((x.data().suspended || {}).until) || 0; if(!u || u > now) n++; }); $('d-sus').textContent = n; } catch(e){ console.log(e); $('d-sus').textContent = '?'; }
   // 2026-12-12: copy running suspensions to bans/{email} (survives an account delete), once per page load
-  if(!ADM.bansSynced){ ADM.bansSynced = true; try { const ss = await getDocs(query(pl, where('suspended.on', '==', true), limit(500))); for(const x of ss.docs){ const su = x.data().suspended || {}; await setDoc(doc(db, 'bans', x.id), { on: true, until: Number(su.until) || 0, reason: String(su.reason || ''), at: Number(su.at) || Date.now() }, { merge: true }); } } catch(e){ console.log('bans sync', e); } }
+  // 2026-12-23: same list as above (not read again), and only the ones this browser has not copied yet
+  if(ss && !ADM.bansSynced){ ADM.bansSynced = true; try { let done = {}; try { done = JSON.parse(localStorage.getItem('gmb_bans_copied') || '{}') || {}; } catch(e){} if(!(done._at > now - 7 * DAY)) done = { _at: now }; /* once a week everything is copied again */ const seen = { _at: done._at }; for(const x of ss.docs){ const su = x.data().suspended || {}, sig = [Number(su.until) || 0, String(su.reason || ''), Number(su.at) || 0].join('|'); if(done[x.id] === sig){ seen[x.id] = sig; continue; } await setDoc(doc(db, 'bans', x.id), { on: true, until: Number(su.until) || 0, reason: String(su.reason || ''), at: Number(su.at) || Date.now() }, { merge: true }); seen[x.id] = sig; } try { localStorage.setItem('gmb_bans_copied', JSON.stringify(seen)); } catch(e){} } catch(e){ console.log('bans sync', e); } }
   $('d-flag').textContent = ADM.lastHack ? ADM.lastHack.count : '–';
   $('d-flag-sub').textContent = ADM.lastHack && ADM.lastHack.at ? 'checked ' + fmt(ADM.lastHack.at) : 'not checked yet';
   const g = gamesList();
@@ -558,9 +561,11 @@ async function openPlayer(email, flags){
   if(!s.exists()){ toast('Player not found'); return; }
   const p = s.data(), mp = p.monthlyPass || {}, ep = p.eventPass || null, sus = p.suspended || null;
   let buys = [], redeemed = [], msgs = []; const lerr = {};
-  try { buys = snapRows(await getDocs(query(collection(db, 'purchaseLog'), where('email', '==', email)))).sort((a, b) => b.d.at - a.d.at); } catch(e){ lerr.buys = e.message || String(e); }
-  try { redeemed = snapRows(await getDocs(collection(db, 'players', email, 'redeemed'))); } catch(e){ lerr.red = e.message || String(e); }
-  try { msgs = snapRows(await getDocs(query(collection(db, 'players', email, 'inbox'), orderBy('at', 'desc'), limit(20)))); } catch(e){ lerr.msgs = e.message || String(e); }
+  await Promise.all([
+    getDocs(query(collection(db, 'purchaseLog'), where('email', '==', email))).then(q => { buys = snapRows(q).sort((a, b) => b.d.at - a.d.at); }).catch(e => { lerr.buys = e.message || String(e); }),
+    getDocs(collection(db, 'players', email, 'redeemed')).then(q => { redeemed = snapRows(q); }).catch(e => { lerr.red = e.message || String(e); }),
+    getDocs(query(collection(db, 'players', email, 'inbox'), orderBy('at', 'desc'), limit(20))).then(q => { msgs = snapRows(q); }).catch(e => { lerr.msgs = e.message || String(e); })
+  ]);
   const failed = k => `<span style="color:var(--yellow)">⚠ could not load: ${esc(lerr[k])}</span>`;
   const unl = p.jarUnlocks || {}, sty = p.jarStyle || {};
   const susOn = sus && (!sus.until || sus.until > Date.now()) && sus.on !== false;
@@ -1078,11 +1083,10 @@ async function renderBilling(){
   const next1 = new Date(m1); next1.setMonth(next1.getMonth() + 1);
   const L = LIM();
   try {
-    const [rD, wD, dD, rM, wM, dM, fM, cM, eM] = await Promise.all([
+    const [rD, wD, dD, rM, wM, dM, fM, eM] = await Promise.all([
       metric('firestore.googleapis.com/document/read_count', pacMid, now), metric('firestore.googleapis.com/document/write_count', pacMid, now), metric('firestore.googleapis.com/document/delete_count', pacMid, now),
       metric('firestore.googleapis.com/document/read_count', m1.getTime(), now), metric('firestore.googleapis.com/document/write_count', m1.getTime(), now), metric('firestore.googleapis.com/document/delete_count', m1.getTime(), now),
       metric('cloudfunctions.googleapis.com/function/execution_count', m1.getTime(), now).catch(() => 0),
-      metric('cloudfunctions.googleapis.com/function/user_memory_bytes', m1.getTime(), now).then(() => 0).catch(() => 0),
       metric('firestore.googleapis.com/network/egress_bytes', m1.getTime(), now).catch(() => 0)
     ]);
     const days = Math.max(1, Math.ceil((now - m1.getTime()) / DAY));
@@ -1186,10 +1190,10 @@ async function huaweiRange(){
   j.huawei.rows.forEach(x => ['d', 'w', 'm'].forEach(k => { if(x.day >= from[k]){ r[k].aed += toAED(x.v, j.huawei.currency); r[k].shown += x.ads; } }));
   return r;
 }
-async function ourCounts(fromMs){
-  const c = { admob: 0, unity: 0, meta: 0, huawei: 0 };
-  try { const qs = await getDocs(query(collection(db, 'adStats'), where('day', '>=', new Date(fromMs).toISOString().slice(0, 10))));
-    qs.forEach(s => { const d = s.data(); NETS.forEach(n => { c[n] += (+d[n + '_rewarded'] || 0) + (+d[n + '_banner'] || 0); }); }); } catch(e){}
+async function ourCounts(from){   // from: { d, w, m } = first moment of each range
+  const c = {}, day = {}; Object.keys(from).forEach(k => { c[k] = { admob: 0, unity: 0, meta: 0, huawei: 0 }; day[k] = new Date(from[k]).toISOString().slice(0, 10); });
+  try { const qs = await getDocs(query(collection(db, 'adStats'), where('day', '>=', Object.values(day).sort()[0])));
+    qs.forEach(s => { const d = s.data(); Object.keys(c).forEach(k => { if(String(d.day) >= day[k]) NETS.forEach(n => { c[k][n] += (+d[n + '_rewarded'] || 0) + (+d[n + '_banner'] || 0); }); }); }); } catch(e){}
   return c;
 }
 async function loadAdEarnings(){
@@ -1198,7 +1202,7 @@ async function loadAdEarnings(){
   await RATE_P;   // the live US$ -> AED rate first
   const hwP = huaweiRange(); hwP.catch(() => {});
   const res = { d: {}, w: {}, m: {} }; NETS.forEach(n => ['d', 'w', 'm'].forEach(k => res[k][n] = { aed: null, shown: null }));
-  const counts = { d: await ourCounts(utc0), w: await ourCounts(utc0 - 6 * DAY), m: await ourCounts(utc0 - 29 * DAY) };
+  const counts = await ourCounts({ d: utc0, w: utc0 - 6 * DAY, m: utc0 - 29 * DAY });
   {
     try {
       const [a, b, c] = await Promise.all([admobRange(today, today), admobRange(w, today), admobRange(m, today)]);
@@ -1296,9 +1300,10 @@ $('modal-x').addEventListener('click', () => { const f = $('pv-frame'); if(f) f.
 /* ---------- downloads from every store (Play, Huawei, Uptodown, website) ---------- */
 let STORES = null;
 async function loadStores(){
+  const force = storesForce; storesForce = false;
   try {
     const t = await auth.currentUser.getIdToken();
-    const r = await fetch('https://us-central1-glass-marble-balls.cloudfunctions.net/storeDownloads', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ pkg: 'com.sahilsheemar.glassmarbleballs', name: 'Glass Marble Balls' }) });
+    const r = await fetch('https://us-central1-glass-marble-balls.cloudfunctions.net/storeDownloads', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ pkg: 'com.sahilsheemar.glassmarbleballs', name: 'Glass Marble Balls', force }) });
     const d = await r.json(); if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
     STORES = d; $('d-downloads').textContent = Number(d.total || 0).toLocaleString();
     // one line per store under the total (Google Play reports are about 1 week late)
