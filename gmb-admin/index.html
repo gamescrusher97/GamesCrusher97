@@ -331,7 +331,8 @@ const MP_JAR_BONUS = 500, EVENT_PASS_MAX = 8 * 86400000;   // same as the server
 const prodName = id => PRODUCTS[id] ? PRODUCTS[id].name : (id || '?');
 const isRefunded = p => !!(p && (p.refunded || p.voided));
 // a test purchase brings no money: marked by the store, or bought by a store tester (sgtest@huawei.com, ...)
-const isTestBuy = p => !!(p && (p.test || p.sandbox || /@huawei\.com$/i.test(p.email || '')));
+const TEST_ORDERS = ['2026120709425692129ce869d5.120079479'];   // HUAWEI reviewer without an e-mail, bought before the game was public
+const isTestBuy = p => !!(p && (p.test || p.sandbox || /@huawei\.com$/i.test(p.email || '') || TEST_ORDERS.includes(p.orderId)));
 const storeName = s => s === 'huawei' ? 'HUAWEI AppGallery' : 'Google Play';
 const VIA = { 'server-balls': 'Game server gave the balls', 'server-jar': 'Game server gave the jar space', 'server-monthly': 'Game server started / renewed the Monthly Pass', 'server-eventpass': 'Game server gave the Event Pass', 'admin-manual': 'Given by you on this page', app: 'Phone (old game version)' };
 const viaName = p => VIA[p.via] || (p.via === 'server' ? (p.verified === true ? 'Game server' : 'Phone, after the server gave it (old game version)') : (p.via || '–'));

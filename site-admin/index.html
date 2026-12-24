@@ -471,6 +471,9 @@ const BUY_ST = {
   test: ['#7aa2ff', 'TEST', 'Test: a test purchase (no real money). Not counted.']
 };
 $('b-legend').innerHTML = Object.values(BUY_ST).map(s => `<span class="pill" style="background:${s[0]}22;color:${s[0]}">${esc(s[1])}</span> ${esc(s[2].replace(/^[^:]+: /, ''))}`).join('<br>');
+// store testers / reviewers buy without the store marking it as a test: no real money, never counted
+const TESTER = /@huawei\.com$|^lovikoreview@gmail\.com$/i;
+const TEST_ORDERS = ['2026120709425692129ce869d5.120079479'];   // HUAWEI reviewer without an e-mail, bought before the game was public
 let BUYS = null, BUY_SHOW = 500;
 async function aedOf(price) {   // {amount, currency} -> AED (null = could not be changed)
   if (!price || !(price.amount > 0)) return null;
@@ -492,6 +495,7 @@ async function loadBuys() {
     const r = await gcall({ op: 'purchases' });
     await rates();
     for (const x of r.rows) {
+      if (TESTER.test(x.user || '') || TEST_ORDERS.includes(x.orderId)) x.status = 'test';
       if (x.price && x.price.amount > 0) { x.aed = await aedOf(x.price); x.noconv = x.aed == null; } else if (!(x.aed > 0)) x.aed = null;   // null = price unknown
       x.itemName = itemName(x.app, x.item); if (/^hw_[0-9a-f]+@huawei\./.test(x.user || '')) x.user = 'HUAWEI account';
     }
