@@ -945,6 +945,7 @@ async function loadInstalls() {
   // every store for every app (Play, Huawei, Uptodown, website clicks) — same numbers as the app admin pages
   const tok = await auth.currentUser.getIdToken(), force = FORCE; FORCE = false;
   const ST = await Promise.all(pk.map(k => fetch('https://us-central1-glass-marble-balls.cloudfunctions.net/storeDownloads', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ pkg: k, name: appName(k), force }) }).then(x => x.json()).catch(() => null)));
+  STORE_HW = {}; pk.forEach((k, i) => { const h = ST[i] && ST[i].huawei; STORE_HW[k] = (h && h.available !== false && h.daily) || {}; });
   const rows = pk.map((k, i) => { const p = r[k], st = ST[i] || {}, name = appName(k);
     const all = st.total != null ? st.total : p.totalInstalls;
     const m = p.daily.reduce((s, x) => s + x.i, 0) + ((st.huawei && st.huawei.available !== false && st.huawei.last30) || 0);
@@ -963,7 +964,7 @@ async function loadInstalls() {
   drawPlay();
 }
 // chart, countries and reviews for the app picked in the list (or all apps)
-let PLAY = null;
+let PLAY = null, STORE_HW = {};   // STORE_HW: new HUAWEI downloads per day of each app
 const appName = k => PKG_NAME[k] || k.split('.').pop().replace(/[_-]+/g, ' ').replace(/^./, c => c.toUpperCase());
 function drawPlay() {
   if (!PLAY) return;
@@ -971,6 +972,7 @@ function drawPlay() {
   const byDay = {}, cty = {}, reviews = [];
   pk.forEach(k => { const p = PLAY[k], name = appName(k);
     p.daily.forEach(x => { const o = byDay[x.d] = byDay[x.d] || { i: 0, u: 0 }; o.i += x.i; o.u += x.u; });
+    Object.entries(STORE_HW[k] || {}).forEach(([d, n]) => { (byDay[d] = byDay[d] || { i: 0, u: 0 }).i += n; });
     p.countries.forEach(([c, n]) => cty[c] = (cty[c] || 0) + n);
     p.reviews.forEach(v => reviews.push({ ...v, app: name, pkg: k })); });
   bars($('d-chart'), last30().map(x => ({ ...x, i: (byDay[x.iso] || {}).i || 0, u: (byDay[x.iso] || {}).u || 0 })), [{ k: 'i', cls: 'bar3', fmt: v => nf(v) + ' installs', ax: v => nf(v) }, { k: 'u', cls: 'bar2', fmt: v => nf(v) + ' uninstalls', ax: v => nf(v) }]);
