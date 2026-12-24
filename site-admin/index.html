@@ -958,9 +958,9 @@ async function loadInstalls() {
   const has = pk.length > 0;
   $('d-total').textContent = $('o-inst').textContent = has ? nf(tot) : '–';
   $('d-30').textContent = has ? nf(n30) : '–'; $('o-new').textContent = has ? '+' + nf(n30) + ' new in 30 days' : '';
-  const stores = [['Google Play', SUM.play], ['Huawei', SUM.hw], ['Other', SUM.other]].filter(x => x[1]).map(x => x[0] + ' ' + nf(x[1])).join(' · ');
-  $('d-stores').textContent = has ? stores : '';
-  $('o-apps').innerHTML = has ? apps.sort((a, b) => b[1] - a[1]).map(x => esc(x[0]) + ' ' + nf(x[1])).join('<br>') + '<br>' + esc(stores) : '';
+  const stores = [['Google Play', SUM.play], ['Huawei', SUM.hw], ['Other', SUM.other]].filter(x => x[1]).map(x => `<span style="display:inline;white-space:nowrap;font:inherit;color:inherit">${x[0]} ${nf(x[1])}</span>`).join(' · ');
+  $('d-stores').innerHTML = has ? stores : '';
+  $('o-apps').innerHTML = has ? apps.sort((a, b) => b[1] - a[1]).map(x => esc(x[0]) + ' ' + nf(x[1])).join('<br>') + '<br>' + stores : '';
   $('d-active').textContent = has ? nf(act) : '–';
   $('o-star').textContent = sn ? (sw / sn).toFixed(2) + ' ★' : '–'; $('o-rev').textContent = has ? nf(revs) + ' reviews (2 months)' : '';
   T.innerHTML = '<tr><th>App</th><th class="n">⭐ Total downloads</th><th class="n">Google Play</th><th class="n">Huawei</th><th class="n">Other stores</th><th class="n">New (30 days)</th><th class="n">On phones now</th><th class="n">Rating</th><th class="n">Reviews</th></tr>' + (rows.join('') || '<tr><td colspan="9" class="mute">No reports found yet (they appear about a day after installs).</td></tr>');
