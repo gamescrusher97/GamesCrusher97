@@ -126,7 +126,7 @@ pre{ white-space:pre-wrap; word-break:break-word; background:#0f0d18; padding:10
       <div class="box"><b id="d-played">–</b><span>Played a game (24 h)</span></div>
       <div class="box link" data-go="players:find"><b id="d-players">–</b><span>Player accounts (all stores)</span></div>
       <div class="box"><b id="d-guests">–</b><span>Guests (no sign-in)</span></div>
-      <div class="box"><b id="d-devices">–</b><span>All phones seen</span></div>
+      <div class="box"><b id="d-devices">–</b><span>Phones that opened the game</span><div class="mute small">Not downloads: also test phones and reinstalls</div></div>
       <div class="box link" data-go="players:passes"><b id="d-mpass">–</b><span>Monthly Pass active</span></div>
       <div class="box link" data-go="players:passes"><b id="d-epass">–</b><span>Event Pass (this event)</span></div>
       <div class="box link warn" data-go="players:hack"><b id="d-flag">–</b><span>Flagged players</span><div class="mute small" id="d-flag-sub"></div></div>
@@ -152,7 +152,7 @@ pre{ white-space:pre-wrap; word-break:break-word; background:#0f0d18; padding:10
       <p class="mute small" id="e-note"></p>
     </div>
     <div class="card"><h2>🛠️ Game status</h2><div id="dash-status" class="mute">–</div></div>
-    <p class="mute small">Players are counted from v32 (build v58) on. Downloads (all stores) come from Google Play, Huawei, Uptodown and the website; Google Play reports are about 1 week late.</p>
+    <p class="mute small">Players are counted from v32 (build v58) on. Downloads (all stores) come from Google Play, Huawei and Uptodown; Google Play reports are a few days late.</p>
   </section>
 
   <!-- ================= USAGE & COSTS ================= -->
@@ -1310,9 +1310,9 @@ async function loadStores(){
     const r = await fetch('https://us-central1-glass-marble-balls.cloudfunctions.net/storeDownloads', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ pkg: 'com.sahilsheemar.glassmarbleballs', name: 'Glass Marble Balls', force }) });
     const d = await r.json(); if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
     STORES = d; $('d-downloads').textContent = Number(d.total || 0).toLocaleString();
-    // one line per store under the total (Google Play reports are about 1 week late)
+    // one line per store under the total (Google Play reports are a few days late)
     const part = (name, x) => x && x.available !== false && x.total ? esc(name) + ' ' + Number(x.total).toLocaleString() : '';
-    const parts = [part('Google Play', d.play), part('Huawei', d.huawei), part('Uptodown', d.uptodown), part('Website', d.website)].concat((d.others || []).map(o => part(o.name || o.id, o))).filter(Boolean);
+    const parts = [part('Google Play', d.play), part('Huawei', d.huawei), part('Uptodown', d.uptodown)].concat((d.others || []).map(o => part(o.name || o.id, o))).filter(Boolean);
     $('d-downloads-sub').innerHTML = parts.length ? parts.join('<br>') : 'total from every store';
   } catch(e){ STORES = { err: e.message }; $('d-downloads-sub').textContent = 'could not load: ' + e.message; }
 }

@@ -165,7 +165,7 @@ table tr:hover td{ background:rgba(255,255,255,.025); }
     </div>
     <h3 class="grp">📱 Apps</h3>
     <div class="boxes six">
-      <div class="box blue"><b id="o-inst">–</b><span>⬇️ Total downloads (all stores)</span><small id="o-new"></small></div>
+      <div class="box blue"><b id="o-inst">–</b><span>⬇️ Total downloads (all stores)</span><small id="o-new"></small><small id="o-apps"></small></div>
       <div class="box gold"><b id="o-star">–</b><span>⭐ Play Store rating</span><small id="o-rev"></small></div>
     </div>
     <div class="card">
@@ -231,14 +231,14 @@ table tr:hover td{ background:rgba(255,255,255,.025); }
   <!-- DOWNLOADS -->
   <section class="tab" id="tab-dl">
     <div class="boxes">
-      <div class="box good"><b id="d-total">–</b><span>Total downloads (all apps, all stores)</span></div>
+      <div class="box good"><b id="d-total">–</b><span>Total downloads (all apps, all stores)</span><small id="d-stores"></small></div>
       <div class="box"><b id="d-30">–</b><span>New downloads (last 30 days)</span></div>
       <div class="box"><b id="d-active">–</b><span>On phones now</span></div>
     </div>
     <div class="card">
       <h2>⬇️ Per app</h2>
       <div class="scroll"><table id="d-table"></table></div>
-      <p class="help" style="margin:8px 0 0">Every store together (Google Play, Huawei, Uptodown, the website and any new store), updated once a day. New apps appear by themselves. Google never shares <b>who</b> downloaded — only how many and from which country.</p>
+      <p class="help" style="margin:8px 0 0">Every store together (Google Play, Huawei, Uptodown and any new store), updated once a day; Google Play is a few days late. New apps appear by themselves. Google never shares <b>who</b> downloaded — only how many and from which country.</p>
     </div>
     <div class="card">
       <h2>📈 New installs per day <span class="pill">LAST 30 DAYS</span> <select id="d-app" style="margin-left:auto;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit"><option value="">All apps</option></select></h2>
@@ -942,22 +942,28 @@ async function loadInstalls() {
   // names of new apps (for example Loviko) come from AdMob by themselves
   if (pk.some(k => !PKG_NAME[k])) { try { const a = await gcall({ url: 'https://admob.googleapis.com/v1/accounts/' + ADMOB_PUBLISHER + '/apps?pageSize=100' });
     (a.apps || []).forEach(x => { const id = x.linkedAppInfo && x.linkedAppInfo.appStoreId, nm = (x.linkedAppInfo && x.linkedAppInfo.displayName) || (x.manualAppInfo && x.manualAppInfo.displayName); if (id && nm && !PKG_NAME[id]) PKG_NAME[id] = nm; }); } catch (e) {} }
-  // every store for every app (Play, Huawei, Uptodown, website clicks) — same numbers as the app admin pages
+  // every store for every app (Play, Huawei, Uptodown) — same numbers as the app admin pages
   const tok = await auth.currentUser.getIdToken(), force = FORCE; FORCE = false;
   const ST = await Promise.all(pk.map(k => fetch('https://us-central1-glass-marble-balls.cloudfunctions.net/storeDownloads', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ pkg: k, name: appName(k), force }) }).then(x => x.json()).catch(() => null)));
   STORE_HW = {}; pk.forEach((k, i) => { const h = ST[i] && ST[i].huawei; STORE_HW[k] = (h && h.available !== false && h.daily) || {}; });
+  const got = x => (x && x.available !== false && +x.total) || 0, SUM = { play: 0, hw: 0, other: 0 }, apps = [];
   const rows = pk.map((k, i) => { const p = r[k], st = ST[i] || {}, name = appName(k);
     const all = st.total != null ? st.total : p.totalInstalls;
+    const hw = got(st.huawei), other = got(st.uptodown) + (st.others || []).reduce((a, o) => a + got(o), 0), play = all - hw - other;
+    SUM.play += play; SUM.hw += hw; SUM.other += other; apps.push([name, all]);
     const m = p.daily.reduce((s, x) => s + x.i, 0) + ((st.huawei && st.huawei.available !== false && st.huawei.last30) || 0);
     tot += all; n30 += m; act += p.activeDevices; revs += p.reviews30;
     if (p.rating) { sw += p.rating * Math.max(1, p.totalInstalls); sn += Math.max(1, p.totalInstalls); }
-    return `<tr><td>${esc(name)}</td><td class="n"><b>${nf(all)}</b></td><td class="n">${nf(m)}</td><td class="n">${nf(p.activeDevices)}</td><td class="n">${p.rating ? p.rating.toFixed(2) + ' ★' : '–'}</td><td class="n">${nf(p.reviews30)}</td></tr>`; });
+    return `<tr><td>${esc(name)}</td><td class="n"><b>${nf(all)}</b></td><td class="n">${nf(play)}</td><td class="n">${nf(hw)}</td><td class="n">${nf(other)}</td><td class="n">${nf(m)}</td><td class="n">${nf(p.activeDevices)}</td><td class="n">${p.rating ? p.rating.toFixed(2) + ' ★' : '–'}</td><td class="n">${nf(p.reviews30)}</td></tr>`; });
   const has = pk.length > 0;
   $('d-total').textContent = $('o-inst').textContent = has ? nf(tot) : '–';
   $('d-30').textContent = has ? nf(n30) : '–'; $('o-new').textContent = has ? '+' + nf(n30) + ' new in 30 days' : '';
+  const stores = [['Google Play', SUM.play], ['Huawei', SUM.hw], ['Other', SUM.other]].filter(x => x[1]).map(x => x[0] + ' ' + nf(x[1])).join(' · ');
+  $('d-stores').textContent = has ? stores : '';
+  $('o-apps').innerHTML = has ? apps.sort((a, b) => b[1] - a[1]).map(x => esc(x[0]) + ' ' + nf(x[1])).join('<br>') + '<br>' + esc(stores) : '';
   $('d-active').textContent = has ? nf(act) : '–';
   $('o-star').textContent = sn ? (sw / sn).toFixed(2) + ' ★' : '–'; $('o-rev').textContent = has ? nf(revs) + ' reviews (2 months)' : '';
-  T.innerHTML = '<tr><th>App</th><th class="n">⭐ Total downloads</th><th class="n">New (30 days)</th><th class="n">On phones now</th><th class="n">Rating</th><th class="n">Reviews</th></tr>' + (rows.join('') || '<tr><td colspan="6" class="mute">No reports found yet (they appear about a day after installs).</td></tr>');
+  T.innerHTML = '<tr><th>App</th><th class="n">⭐ Total downloads</th><th class="n">Google Play</th><th class="n">Huawei</th><th class="n">Other stores</th><th class="n">New (30 days)</th><th class="n">On phones now</th><th class="n">Rating</th><th class="n">Reviews</th></tr>' + (rows.join('') || '<tr><td colspan="9" class="mute">No reports found yet (they appear about a day after installs).</td></tr>');
   const sel = $('d-app'), keep = sel.value;
   sel.innerHTML = '<option value="">All apps</option>' + pk.map(k => `<option value="${esc(k)}">${esc(appName(k))}</option>`).join('');
   if (pk.includes(keep)) sel.value = keep;
